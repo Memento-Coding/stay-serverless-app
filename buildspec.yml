@@ -10,7 +10,7 @@ phases:
       - echo "Installing zip utility"
 
       - apt-get update
-      - apt-get install -y zip
+      - apt-get install -y zip git
 
   pre_build:
     commands:
@@ -19,48 +19,80 @@ phases:
       - rm -rf dist
       - mkdir -p dist
 
-  build:
-    commands:
-      - echo "Searching lambdas..."
+      - echo "Detecting changed lambdas..."
 
       - |
-        find lambdas -name package.json | while read pkg; do
+        git diff --name-only HEAD~1 HEAD > changed_files.txt
 
-          dir=$(dirname "$pkg")
+        cat changed_files.txt
 
-          module=$(echo $dir | cut -d'/' -f2)
-          lambda=$(echo $dir | cut -d'/' -f3)
+      - |
+        cat changed_files.txt \
+        | grep '^lambdas/' \
+        | cut -d'/' -f1,2,3 \
+        | sort \
+        | uniq \
+        > changed_lambdas.txt
+
+      - echo "Changed lambdas:"
+      - cat changed_lambdas.txt || true
+
+  build:
+    commands:
+      - echo "Building changed lambdas only..."
+
+      - |
+        while read lambda_dir; do
+
+          [ -z "$lambda_dir" ] && continue
+
+          module=$(echo $lambda_dir | cut -d'/' -f2)
+          lambda=$(echo $lambda_dir | cut -d'/' -f3)
 
           echo "================================="
           echo "Building Lambda"
           echo "Module: $module"
           echo "Lambda: $lambda"
-          echo "Directory: $dir"
+          echo "Directory: $lambda_dir"
           echo "================================="
 
-          cd "$dir"
+          cd "$lambda_dir"
 
-          npm install --production
+          if [ ! -f package.json ]; then
+            echo "Skipping: package.json not found"
+            cd -
+            continue
+          fi
+
+          npm install --omit=dev
 
           zip -r "../../../dist/${module}-${lambda}.zip" .
 
           cd -
 
-        done
+        done < changed_lambdas.txt
 
   post_build:
     commands:
-      - echo "Uploading artifacts to S3..."
+      - echo "Uploading changed artifacts to S3..."
 
       - |
         for file in dist/*.zip; do
+
+          [ -f "$file" ] || continue
 
           filename=$(basename "$file" .zip)
 
           module=$(echo $filename | cut -d'-' -f1)
           lambda=$(echo $filename | cut -d'-' -f2-)
 
+          timestamp=$(date +%Y%m%d-%H%M%S)
+
           echo "Uploading $filename"
+
+          aws s3 cp \
+            "$file" \
+            "s3://$S3_BUCKET/lambdas/$module/$lambda/$timestamp.zip"
 
           aws s3 cp \
             "$file" \
