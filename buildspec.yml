@@ -1,0 +1,67 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+
+    commands:
+      - echo "Installing zip utility"
+      - yum install -y zip
+
+  pre_build:
+    commands:
+      - echo "Cleaning dist folder"
+      - rm -rf dist
+      - mkdir -p dist
+
+  build:
+    commands:
+      - echo "Searching lambdas..."
+
+      - |
+        find lambdas -name package.json | while read pkg; do
+
+          dir=$(dirname "$pkg")
+
+          module=$(echo $dir | cut -d'/' -f2)
+          lambda=$(echo $dir | cut -d'/' -f3)
+
+          echo "=============================="
+          echo "Building Lambda"
+          echo "Module: $module"
+          echo "Lambda: $lambda"
+          echo "Directory: $dir"
+          echo "=============================="
+
+          cd "$dir"
+
+          npm install --production
+
+          zip -r "../../../dist/${module}-${lambda}.zip" .
+
+          cd -
+
+        done
+
+  post_build:
+    commands:
+      - echo "Uploading artifacts to S3..."
+
+      - |
+        for file in dist/*.zip; do
+
+          filename=$(basename "$file" .zip)
+
+          module=$(echo $filename | cut -d'-' -f1)
+          lambda=$(echo $filename | cut -d'-' -f2-)
+
+          echo "Uploading $filename"
+
+          aws s3 cp \
+            "$file" \
+            "s3://$S3_BUCKET/lambdas/$module/$lambda/latest.zip"
+
+        done
+
+      - echo "Build completed successfully"
