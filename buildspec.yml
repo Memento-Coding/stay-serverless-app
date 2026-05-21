@@ -1,17 +1,21 @@
 version: 0.2
 
 phases:
+
   install:
     runtime-versions:
       nodejs: 20
 
     commands:
       - echo "Installing zip utility"
-      - yum install -y zip
+
+      - apt-get update
+      - apt-get install -y zip
 
   pre_build:
     commands:
       - echo "Cleaning dist folder"
+
       - rm -rf dist
       - mkdir -p dist
 
