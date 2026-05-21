@@ -27,12 +27,12 @@ phases:
           module=$(echo $dir | cut -d'/' -f2)
           lambda=$(echo $dir | cut -d'/' -f3)
 
-          echo "=============================="
+          echo "================================="
           echo "Building Lambda"
           echo "Module: $module"
           echo "Lambda: $lambda"
           echo "Directory: $dir"
-          echo "=============================="
+          echo "================================="
 
           cd "$dir"
 
