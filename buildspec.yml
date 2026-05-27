@@ -10,7 +10,6 @@ phases:
       - echo "Installing zip utility"
 
       - apt-get update
-
       - apt-get install -y zip git
 
   pre_build:
@@ -18,7 +17,6 @@ phases:
       - echo "Cleaning dist folder"
 
       - rm -rf dist
-
       - mkdir -p dist
 
       - echo "Detecting changed lambdas..."
@@ -37,7 +35,6 @@ phases:
         > changed_lambdas.txt
 
       - echo "Changed lambdas:"
-
       - cat changed_lambdas.txt || true
 
   build:
@@ -50,7 +47,6 @@ phases:
           [ -z "$lambda_dir" ] && continue
 
           module=$(echo $lambda_dir | cut -d'/' -f2)
-
           lambda=$(echo $lambda_dir | cut -d'/' -f3)
 
           echo "================================="
@@ -88,36 +84,20 @@ phases:
           filename=$(basename "$file" .zip)
 
           module=$(echo $filename | cut -d'-' -f1)
-
           lambda=$(echo $filename | cut -d'-' -f2-)
 
           timestamp=$(date +%Y%m%d-%H%M%S)
 
-          echo "================================="
-          echo "Uploading Lambda"
-          echo "Module: $module"
-          echo "Lambda: $lambda"
-          echo "================================="
+          echo "Uploading $filename"
 
-          # subir zip versionado
           aws s3 cp \
             "$file" \
             "s3://$S3_BUCKET/lambdas/$module/$lambda/$timestamp.zip"
 
-          # subir latest.zip
           aws s3 cp \
             "$file" \
             "s3://$S3_BUCKET/lambdas/$module/$lambda/latest.zip"
 
-          # subir config.json
-          aws s3 cp \
-            "lambdas/$module/$lambda/config.json" \
-            "s3://$S3_BUCKET/lambdas/$module/$lambda/config.json"
-
         done
 
       - echo "Build completed successfully"
-
-artifacts:
-  files:
-    - '**/*'
