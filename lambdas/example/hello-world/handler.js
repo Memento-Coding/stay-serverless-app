@@ -5,7 +5,7 @@ exports.handler = async (event) => {
     return {
         statusCode: 200,
         body: JSON.stringify({
-            message: "Hello from Lambdaaaaaa1! 🚀",
+            message: "Hello from Lambdaaaaaa11! 🚀",
             timestamp: new Date().toISOString()
         })
     };
