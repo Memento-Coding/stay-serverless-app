@@ -7,7 +7,7 @@ phases:
       nodejs: 20
 
     commands:
-      - echo "Installing zip utility"
+      - echo "Installing dependencies"
 
       - apt-get update
       - apt-get install -y zip git
@@ -24,6 +24,7 @@ phases:
       - |
         git diff --name-only HEAD~1 HEAD > changed_files.txt
 
+        echo "Changed files:"
         cat changed_files.txt
 
       - |
@@ -64,7 +65,11 @@ phases:
             continue
           fi
 
+          echo "Installing production dependencies..."
+
           npm install --omit=dev
+
+          echo "Creating zip artifact..."
 
           zip -r "../../../dist/${module}-${lambda}.zip" .
 
@@ -74,7 +79,7 @@ phases:
 
   post_build:
     commands:
-      - echo "Uploading changed artifacts to S3..."
+      - echo "Uploading artifacts to S3..."
 
       - |
         for file in dist/*.zip; do
@@ -86,13 +91,12 @@ phases:
           module=$(echo $filename | cut -d'-' -f1)
           lambda=$(echo $filename | cut -d'-' -f2-)
 
-          timestamp=$(date +%Y%m%d-%H%M%S)
-
-          echo "Uploading $filename"
-
-          aws s3 cp \
-            "$file" \
-            "s3://$S3_BUCKET/lambdas/$module/$lambda/$timestamp.zip"
+          echo "================================="
+          echo "Uploading Lambda"
+          echo "Module: $module"
+          echo "Lambda: $lambda"
+          echo "Artifact: latest.zip"
+          echo "================================="
 
           aws s3 cp \
             "$file" \
