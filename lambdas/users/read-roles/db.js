@@ -1,40 +1,10 @@
 const { Sequelize } = require('sequelize');
-const http = require('http');
+const {
+    SecretsManagerClient,
+    GetSecretValueCommand
+} = require('@aws-sdk/client-secrets-manager');
 
 let sequelizeInstance = null;
-
-async function getSecretFromExtension() {
-    return new Promise((resolve, reject) => {
-        const options = {
-            hostname: 'localhost',
-            port: 2773,
-            path: '/secretsmanager/get?secretId=dev/stay/postgresql',
-            headers: {
-                'X-Aws-Parameters-Secrets-Token': process.env.AWS_SESSION_TOKEN
-            }
-        };
-
-        http.get(options, (res) => {
-            let data = '';
-            res.on('data', (chunk) => {
-                data += chunk;
-            });
-            res.on('end', () => {
-                if (res.statusCode !== 200) {
-                    reject(new Error(`Failed to retrieve secret, status code: ${res.statusCode}, data: ${data}`));
-                    return;
-                }
-                try {
-                    const parsed = JSON.parse(data);
-                    const secretString = parsed.SecretString;
-                    resolve(JSON.parse(secretString));
-                } catch (err) {
-                    reject(err);
-                }
-            });
-        }).on('error', reject);
-    });
-}
 
 async function getSecret() {
     // Fallback para desarrollo local
@@ -50,9 +20,22 @@ async function getSecret() {
         };
     }
 
-    return await getSecretFromExtension();
-}
+    const client = new SecretsManagerClient({
+        region: process.env.AWS_REGION || 'us-east-1'
+    });
 
+    const response = await client.send(
+        new GetSecretValueCommand({
+            SecretId: 'dev/stay/postgresql'
+        })
+    );
+
+    if (!response.SecretString) {
+        throw new Error('SecretString not found');
+    }
+
+    return JSON.parse(response.SecretString);
+}
 
 async function getSequelizeInstance() {
     if (sequelizeInstance) {
