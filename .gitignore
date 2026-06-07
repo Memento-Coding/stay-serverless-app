@@ -4,8 +4,6 @@
 # Package lock
 **/package-lock.json
 
-# Prisma generated client
-**/prisma-client/
 
 # Prisma cache / generated files
 **/.prisma/
