@@ -4,6 +4,7 @@
   "main": "handler.js",
   "type": "commonjs",
   "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.1063.0",
     "@prisma/client": "^5.15.0"
   },
   "devDependencies": {

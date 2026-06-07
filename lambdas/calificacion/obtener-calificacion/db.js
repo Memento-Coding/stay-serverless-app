@@ -1,78 +1,76 @@
 const { PrismaClient } = require('./prisma-client');
-const http = require('http');
+const {
+    SecretsManagerClient,
+    GetSecretValueCommand
+} = require('@aws-sdk/client-secrets-manager');
 
 let prismaInstance = null;
 
-const getSecret = () => {
-    return new Promise((resolve, reject) => {
-        const token = process.env.AWS_SESSION_TOKEN;
-        if (!token) {
-            console.warn('AWS_SESSION_TOKEN is not defined. Attempting local configuration fallback...');
-            return resolve({
-                host: process.env.DB_HOST || 'localhost',
-                port: process.env.DB_PORT || 5432,
-                database: process.env.DB_NAME || 'stay',
-                user: process.env.DB_USER || 'postgres',
-                password: process.env.DB_PASSWORD || 'postgres'
-            });
-        }
+async function getSecret() {
+    // Fallback para desarrollo local
+    if (!process.env.AWS_EXECUTION_ENV) {
+        console.warn('Running locally. Using environment variables.');
 
-        const options = {
-            hostname: 'localhost',
-            port: 2773,
-            path: '/secretsmanager/get?secretId=dev/stay/postgresql',
-            headers: {
-                'X-Aws-Parameters-Secrets-Token': token
-            }
+        return {
+            host: process.env.DB_HOST || 'localhost',
+            port: process.env.DB_PORT || 5432,
+            database: process.env.DB_NAME || 'stay',
+            user: process.env.DB_USER || 'postgres',
+            password: process.env.DB_PASSWORD || 'postgres'
         };
+    }
 
-        const req = http.get(options, (res) => {
-            let data = '';
-            res.on('data', (chunk) => {
-                data += chunk;
-            });
-            res.on('end', () => {
-                if (res.statusCode === 200) {
-                    try {
-                        const parsed = JSON.parse(data);
-                        const secretString = parsed.SecretString;
-                        if (!secretString) {
-                            return reject(new Error('SecretString not found in response'));
-                        }
-                        resolve(JSON.parse(secretString));
-                    } catch (err) {
-                        reject(err);
-                    }
-                } else {
-                    reject(new Error(`Failed to get secret, status code: ${res.statusCode}, response: ${data}`));
-                }
-            });
-        });
-
-        req.on('error', (err) => {
-            reject(err);
-        });
-
-        req.end();
+    const client = new SecretsManagerClient({
+        region: process.env.AWS_REGION || 'us-east-1'
     });
-};
+
+    const response = await client.send(
+        new GetSecretValueCommand({
+            SecretId: 'dev/stay/postgresql'
+        })
+    );
+
+    if (!response.SecretString) {
+        throw new Error('SecretString not found');
+    }
+
+    return JSON.parse(response.SecretString);
+}
 
 async function getPrismaClient() {
-    if (prismaInstance) return prismaInstance;
+    if (prismaInstance) {
+        return prismaInstance;
+    }
 
     try {
         const dbConfig = await getSecret();
-        const host = dbConfig.host || dbConfig.hostname || 'localhost';
+
+        const host = dbConfig.host || dbConfig.hostname;
         const port = dbConfig.port || 5432;
-        const database = dbConfig.database || dbConfig.dbname || dbConfig.databaseName || 'stay';
-        const user = dbConfig.user || dbConfig.username || 'postgres';
+        const database =
+            dbConfig.database ||
+            dbConfig.dbname ||
+            dbConfig.databaseName;
+
+        const user =
+            dbConfig.user ||
+            dbConfig.username;
+
         const password = dbConfig.password || '';
 
         const userEscaped = encodeURIComponent(user);
         const passwordEscaped = encodeURIComponent(password);
-        
-        const sslMode = process.env.DB_SSL === 'false' ? 'disable' : 'require';
-        const dbUrl = `postgresql://${userEscaped}:${passwordEscaped}@${host}:${port}/${database}?sslmode=${sslMode}`;
+
+        const sslMode =
+            process.env.DB_SSL === 'false'
+                ? 'disable'
+                : 'require';
+
+        const dbUrl =
+            `postgresql://${userEscaped}:${passwordEscaped}` +
+            `@${host}:${port}/${database}?sslmode=${sslMode}`;
+
+        console.log(`Connecting to database ${host}:${port}/${database}`);
 
         prismaInstance = new PrismaClient({
             datasources: {
@@ -81,6 +79,10 @@ async function getPrismaClient() {
                 }
             }
         });
+
+        await prismaInstance.$connect();
+
+        console.log('Prisma connected successfully');
 
         return prismaInstance;
     } catch (error) {
