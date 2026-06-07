@@ -1,5 +1,5 @@
 {
-  "path": "/calificacion/{id_calificacion}",
+  "path": "/calificacion",
   "method": "GET",
   "timeout": 10,
   "memory": 128,
