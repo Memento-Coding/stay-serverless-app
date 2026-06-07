@@ -1,0 +1,39 @@
+# Node.js
+**/node_modules/
+
+# Package lock
+**/package-lock.json
+
+# Prisma generated client
+**/prisma-client/
+
+# Prisma cache / generated files
+**/.prisma/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Build artifacts
+dist/
+build/
+coverage/
+
+# AWS SAM / Serverless artifacts
+.aws-sam/
+.serverless/

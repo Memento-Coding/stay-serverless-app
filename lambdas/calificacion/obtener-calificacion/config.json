@@ -1,0 +1,7 @@
+{
+  "path": "/calificacion/{id_calificacion}",
+  "method": "GET",
+  "timeout": 10,
+  "memory": 128,
+  "runtime": "nodejs20.x"
+}
