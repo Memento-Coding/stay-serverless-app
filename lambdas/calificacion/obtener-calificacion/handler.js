@@ -3,7 +3,7 @@ const db = require('./db');
 const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 exports.handler = async (event) => {
-    console.log("Event received::", JSON.stringify(event));
+    console.log("Event received:", JSON.stringify(event));
 
     const id_calificacion = (event.pathParameters && event.pathParameters.id_calificacion) || 
                            (event.queryStringParameters && event.queryStringParameters.id_calificacion) || 
