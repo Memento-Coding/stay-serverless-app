@@ -13,7 +13,7 @@ exports.handler = async (event) => {
             body: JSON.stringify(roles)
         };
     } catch (error) {
-        console.error("Error reading roles:", error);
+        console.error("Error reading roles::", error);
         return {
             statusCode: 500,
             body: JSON.stringify({ 
