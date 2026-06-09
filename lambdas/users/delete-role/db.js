@@ -9,7 +9,7 @@ let sequelizeInstance = null;
 async function getSecret() {
     // Fallback para desarrollo local
     if (!process.env.AWS_EXECUTION_ENV) {
-        console.warn('Running locally. Using environment variables.');
+        console.warn('Running locally. Using environment variables');
 
         return {
             host: process.env.DB_HOST || 'localhost',
