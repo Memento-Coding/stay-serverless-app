@@ -40,7 +40,7 @@ exports.handler = async (event) => {
             body: JSON.stringify(newRole)
         };
     } catch (error) {
-        console.error('Error al crear el rol:', error);
+        console.error('Error al crear el rol::', error);
 
         // Violación de restricción UNIQUE en nombre
         if (error.name === 'SequelizeUniqueConstraintError') {
