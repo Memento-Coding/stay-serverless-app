@@ -50,7 +50,8 @@ async function getPrismaClient() {
         const database =
             dbConfig.database ||
             dbConfig.dbname ||
-            dbConfig.databaseName;
+            dbConfig.databaseName ||
+            dbConfig.dbInstanceIdentifier;
 
         const user =
             dbConfig.user ||
