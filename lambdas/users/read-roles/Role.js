@@ -1,19 +1,24 @@
 const { DataTypes } = require('sequelize');
 
 module.exports = (sequelize) => {
-    return sequelize.define('Role', {
+    return sequelize.define('Rol', {
         id_rol: {
             type: DataTypes.UUID,
             primaryKey: true,
             field: 'id_rol'
         },
         nombre: {
-            type: DataTypes.STRING,
+            type: DataTypes.STRING(50),
             allowNull: false,
             field: 'nombre'
+        },
+        eliminado: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false,
+            field: 'eliminado'
         }
     }, {
-        tableName: 'roles',
+        tableName: 'rol',
         timestamps: false
     });
 };

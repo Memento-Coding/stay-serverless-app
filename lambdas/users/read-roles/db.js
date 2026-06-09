@@ -50,7 +50,8 @@ async function getSequelizeInstance() {
         const database =
             dbConfig.database ||
             dbConfig.dbname ||
-            dbConfig.databaseName;
+            dbConfig.databaseName ||
+            dbConfig.dbInstanceIdentifier;
 
         const username =
             dbConfig.user ||
