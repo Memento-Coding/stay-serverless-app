@@ -1,5 +1,5 @@
 {
-  "path": "/evento/{id}",
+  "path": "/evento",
   "method": "DELETE",
   "timeout": 10,
   "memory": 128,
