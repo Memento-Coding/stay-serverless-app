@@ -83,7 +83,7 @@ async function getSequelizeInstance() {
 
         return sequelizeInstance;
     } catch (error) {
-        console.error('Error initializing Sequelize client:', error);
+        console.error('Error initializing Sequelize client::', error);
         throw error;
     }
 }
