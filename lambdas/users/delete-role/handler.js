@@ -2,7 +2,8 @@ const { getSequelizeInstance } = require('./db');
 const defineRole = require('./Role');
 
 exports.handler = async (event) => {
-    const { id } = event.pathParameters || {};
+    const id = (event.pathParameters || {}).id
+             || (event.queryStringParameters || {}).id;
 
     if (!id) {
         return {
