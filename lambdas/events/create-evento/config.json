@@ -1,0 +1,7 @@
+{
+  "path": "/evento",
+  "method": "POST",
+  "timeout": 10,
+  "memory": 128,
+  "runtime": "nodejs20.x"
+}
