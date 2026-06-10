@@ -1,0 +1,88 @@
+const { getSequelizeInstance } = require('./db');
+const defineCalificacion = require('./Calificacion');
+
+exports.handler = async (event) => {
+    try {
+        const id_calificacion =
+            event.pathParameters?.id_calificacion;
+
+        if (!id_calificacion) {
+            return {
+                statusCode: 400,
+                body: JSON.stringify({
+                    error: 'id_calificacion es obligatorio'
+                })
+            };
+        }
+
+        const body = typeof event.body === 'string'
+            ? JSON.parse(event.body)
+            : event.body;
+
+        const sequelize = await getSequelizeInstance();
+        const Calificacion = defineCalificacion(sequelize);
+
+        const calificacion = await Calificacion.findByPk(id_calificacion);
+
+        if (!calificacion) {
+            return {
+                statusCode: 404,
+                body: JSON.stringify({
+                    error: 'Calificación no encontrada'
+                })
+            };
+        }
+
+        const camposActualizar = {};
+
+        if (body.comentario !== undefined) {
+            camposActualizar.comentario = body.comentario;
+        }
+
+        if (body.cantidad_estrellas !== undefined) {
+            if (body.cantidad_estrellas < 1 || body.cantidad_estrellas > 5) {
+                return {
+                    statusCode: 400,
+                    body: JSON.stringify({
+                        error: 'cantidad_estrellas debe estar entre 1 y 5'
+                    })
+                };
+            }
+
+            camposActualizar.cantidad_estrellas = body.cantidad_estrellas;
+        }
+
+        if (body.fecha_publicacion !== undefined) {
+            camposActualizar.fecha_publicacion = body.fecha_publicacion;
+        }
+
+        if (body.eliminado !== undefined) {
+            camposActualizar.eliminado = body.eliminado;
+        }
+
+        if (body.id_cliente !== undefined) {
+            camposActualizar.id_cliente = body.id_cliente;
+        }
+
+        await calificacion.update(camposActualizar);
+
+        return {
+            statusCode: 200,
+            body: JSON.stringify({
+                message: 'Calificación actualizada exitosamente',
+                calificacion
+            })
+        };
+
+    } catch (error) {
+        console.error('Error updating calificacion:', error);
+
+        return {
+            statusCode: 500,
+            body: JSON.stringify({
+                error: 'Error interno al actualizar la calificación',
+                message: error.message
+            })
+        };
+    }
+};
