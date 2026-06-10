@@ -1,5 +1,5 @@
 {
-  "path": "/roles",
+  "path": "/roles/{id}",
   "method": "PUT",
   "timeout": 10,
   "memory": 128,
