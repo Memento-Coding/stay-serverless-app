@@ -1,0 +1,7 @@
+{
+  "path": "/propietarios/{id}",
+  "method": "DELETE",
+  "timeout": 10,
+  "memory": 128,
+  "runtime": "nodejs20.x"
+}
