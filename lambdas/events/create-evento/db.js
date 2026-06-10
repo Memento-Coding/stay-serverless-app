@@ -1,11 +1,16 @@
 const { Sequelize } = require('sequelize');
-const http = require('http');
+const {
+    SecretsManagerClient,
+    GetSecretValueCommand
+} = require('@aws-sdk/client-secrets-manager');
 
 let sequelizeInstance = null;
 
 async function getSecret() {
+    // Fallback para desarrollo local
     if (!process.env.AWS_EXECUTION_ENV) {
         console.warn('Running locally. Using environment variables.');
+
         return {
             host: process.env.DB_HOST || 'localhost',
             port: process.env.DB_PORT || 5432,
@@ -15,35 +20,21 @@ async function getSecret() {
         };
     }
 
-    const options = {
-        hostname: 'localhost',
-        port: 2773,
-        path: '/secretsmanager/get?secretId=dev/stay/postgresql',
-        headers: {
-            'X-Aws-Parameters-Secrets-Token': process.env.AWS_SESSION_TOKEN
-        }
-    };
-
-    const response = await new Promise((resolve, reject) => {
-        http.get(options, (res) => {
-            let data = '';
-            res.on('data', (chunk) => { data += chunk; });
-            res.on('end', () => {
-                if (res.statusCode >= 200 && res.statusCode < 300) {
-                    resolve({ statusCode: res.statusCode, body: data });
-                } else {
-                    reject(new Error(`Failed to get secret: ${res.statusCode} - ${data}`));
-                }
-            });
-        }).on('error', reject);
+    const client = new SecretsManagerClient({
+        region: process.env.AWS_REGION || 'us-east-1'
     });
 
-    const parsedBody = JSON.parse(response.body);
-    if (!parsedBody.SecretString) {
-        throw new Error('SecretString not found in response');
+    const response = await client.send(
+        new GetSecretValueCommand({
+            SecretId: 'dev/stay/postgresql'
+        })
+    );
+
+    if (!response.SecretString) {
+        throw new Error('SecretString not found');
     }
 
-    return JSON.parse(parsedBody.SecretString);
+    return JSON.parse(response.SecretString);
 }
 
 async function getSequelizeInstance() {
@@ -56,8 +47,16 @@ async function getSequelizeInstance() {
 
         const host = dbConfig.host || dbConfig.hostname;
         const port = dbConfig.port || 5432;
-        const database = dbConfig.database || dbConfig.dbname || dbConfig.databaseName;
-        const username = dbConfig.user || dbConfig.username;
+        const database =
+            dbConfig.database ||
+            dbConfig.dbname ||
+            dbConfig.databaseName ||
+            dbConfig.dbInstanceIdentifier;
+
+        const username =
+            dbConfig.user ||
+            dbConfig.username;
+
         const password = dbConfig.password || '';
 
         console.log(`Connecting to database ${host}:${port}/${database} using Sequelize`);
@@ -78,12 +77,13 @@ async function getSequelizeInstance() {
             dialectOptions: dialectOptions
         });
 
+        // Autenticar la conexión para asegurar que es exitosa
         await sequelizeInstance.authenticate();
         console.log('Sequelize connected successfully');
 
         return sequelizeInstance;
     } catch (error) {
-        console.error('Error initializing Sequelize client:::', error);
+        console.error('Error initializing Sequelize client:', error);
         throw error;
     }
 }
