@@ -62,7 +62,7 @@ exports.handler = async (event) => {
         return {
             statusCode: 500,
             body: JSON.stringify({
-                error: 'Error interno al crear la relación',
+                error: 'Error interno al crear la relación.',
                 message: error.message
             })
         };
