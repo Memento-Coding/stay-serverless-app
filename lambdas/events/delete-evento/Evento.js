@@ -22,6 +22,12 @@ module.exports = (sequelize) => {
             type: DataTypes.DATE,
             allowNull: true,
             field: 'fecha_hora_fin'
+        },
+        eliminado: {
+            type: DataTypes.BOOLEAN,
+            allowNull: false,
+            defaultValue: false,
+            field: 'eliminado'
         }
     }, {
         tableName: 'evento',

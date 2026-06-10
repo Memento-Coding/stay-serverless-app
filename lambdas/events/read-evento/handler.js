@@ -2,25 +2,30 @@ const { getSequelizeInstance } = require('./db');
 const defineEvento = require('./Evento');
 
 exports.handler = async (event) => {
+    const id = (event.pathParameters || {}).id
+             || (event.queryStringParameters || {}).id;
+
+    if (!id) {
+        return {
+            statusCode: 400,
+            body: JSON.stringify({ error: 'El parámetro id es requerido' })
+        };
+    }
+
     try {
-        const id_evento = event.pathParameters ? event.pathParameters.id : null;
-
-        if (!id_evento) {
-            return {
-                statusCode: 400,
-                body: JSON.stringify({ error: "Falta el id_evento en los parámetros de la ruta" })
-            };
-        }
-
         const sequelize = await getSequelizeInstance();
         const Evento = defineEvento(sequelize);
 
-        const evento = await Evento.findByPk(id_evento);
+        const evento = await Evento.findOne({
+            where: {
+                id_evento: id
+            }
+        });
 
         if (!evento) {
             return {
                 statusCode: 404,
-                body: JSON.stringify({ error: "Evento no encontrado" })
+                body: JSON.stringify({ error: 'Evento no encontrado' })
             };
         }
 
@@ -33,7 +38,7 @@ exports.handler = async (event) => {
         return {
             statusCode: 500,
             body: JSON.stringify({
-                error: "Error interno al obtener el evento",
+                error: 'Error interno al obtener el evento',
                 message: error.message
             })
         };
