@@ -1,0 +1,51 @@
+const { DataTypes } = require('sequelize');
+
+module.exports = (sequelize) => {
+    return sequelize.define('Propiedad', {
+        id_propiedad: {
+            type: DataTypes.UUID,
+            defaultValue: DataTypes.UUIDV4,
+            primaryKey: true,
+            field: 'id_propiedad'
+        },
+        nombre: {
+            type: DataTypes.STRING(150),
+            allowNull: false,
+            field: 'nombre'
+        },
+        descripcion: {
+            type: DataTypes.TEXT,
+            allowNull: true,
+            field: 'descripcion'
+        },
+        direccion: {
+            type: DataTypes.STRING(255),
+            allowNull: false,
+            field: 'direccion'
+        },
+        nit: {
+            type: DataTypes.STRING(10),
+            allowNull: true,
+            unique: true,
+            field: 'nit'
+        },
+        foto: {
+            type: DataTypes.STRING(500),
+            allowNull: true,
+            field: 'foto'
+        },
+        eliminado: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false,
+            field: 'eliminado'
+        },
+        id_propietario: {
+            type: DataTypes.UUID,
+            allowNull: false,
+            field: 'id_propietario'
+        }
+    }, {
+        tableName: 'propiedad',
+        timestamps: false
+    });
+};
