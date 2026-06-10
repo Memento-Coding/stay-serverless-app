@@ -48,7 +48,7 @@ exports.handler = async (event) => {
         if (foto_cedula.length > 500) {
             return {
                 statusCode: 400,
-                body: JSON.stringify({ error: 'La foto_cedula no puede superar los 500 caracteres' })
+                body: JSON.stringify({ error: 'La foto de cedula no puede superar los 500 caracteres' })
             };
         }
     }
