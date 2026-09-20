@@ -1,0 +1,7 @@
+{
+  "path": "/evento/nombre/{nombre}",
+  "method": "GET",
+  "timeout": 10,
+  "memory": 128,
+  "runtime": "nodejs20.x"
+}
