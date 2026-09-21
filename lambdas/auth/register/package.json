@@ -1,0 +1,11 @@
+{
+  "name": "auth-register",
+  "version": "1.0.0",
+  "main": "handler.js",
+  "type": "commonjs",
+  "dependencies": {
+    "pg": "^8.11.3",
+    "sequelize": "^6.37.3",
+    "@aws-sdk/client-cognito-identity-provider": "^3.600.0"
+  }
+}

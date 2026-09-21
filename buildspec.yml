@@ -1,107 +1,50 @@
 version: 0.2
 
-phases:
+# CI/CD de la APLICACIÓN (repo stay-serverless-app).
+# Un push a main empaqueta TODAS las Lambdas, las sube a S3 y luego dispara
+# el pipeline de infraestructura para que Terraform actualice las funciones.
 
+phases:
   install:
     runtime-versions:
       nodejs: 20
-
     commands:
-      - echo "Installing dependencies"
-
-      - apt-get update
-      - apt-get install -y zip git
+      - echo "Instalando utilidades"
+      - apt-get update && apt-get install -y zip
 
   pre_build:
     commands:
-      - echo "Cleaning dist folder"
-
-      - rm -rf dist
-      - mkdir -p dist
-
-      - echo "Detecting changed lambdas..."
-
-      - |
-        git diff --name-only HEAD~1 HEAD > changed_files.txt
-
-        echo "Changed files:"
-        cat changed_files.txt
-
-      - |
-        cat changed_files.txt \
-        | grep '^lambdas/' \
-        | cut -d'/' -f1,2,3 \
-        | sort \
-        | uniq \
-        > changed_lambdas.txt
-
-      - echo "Changed lambdas:"
-      - cat changed_lambdas.txt || true
+      - rm -rf dist && mkdir -p dist
 
   build:
     commands:
-      - echo "Building changed lambdas only..."
-
+      - echo "Empaquetando todas las Lambdas con codigo..."
       - |
-        while read lambda_dir; do
-
-          [ -z "$lambda_dir" ] && continue
-
-          module=$(echo $lambda_dir | cut -d'/' -f2)
-          lambda=$(echo $lambda_dir | cut -d'/' -f3)
-
-          echo "================================="
-          echo "Building Lambda"
-          echo "Module: $module"
-          echo "Lambda: $lambda"
-          echo "Directory: $lambda_dir"
-          echo "================================="
-
-          cd "$lambda_dir"
-
-          if [ ! -f package.json ]; then
-            echo "Skipping: package.json not found"
-            cd -
+        find lambdas -mindepth 3 -maxdepth 3 -name package.json | sort | while read pkg; do
+          dir=$(dirname "$pkg")
+          module=$(echo "$dir" | cut -d'/' -f2)
+          lambda=$(echo "$dir" | cut -d'/' -f3)
+          # Omitir lambdas sin codigo (handler vacio)
+          if [ ! -s "$dir/handler.js" ]; then
+            echo "OMITIDA (handler vacio): $module/$lambda"
             continue
           fi
-
-          echo "Installing production dependencies..."
-
-          npm install --omit=dev
-
-          echo "Creating zip artifact..."
-
-          zip -r "../../../dist/${module}-${lambda}.zip" .
-
-          cd -
-
-        done < changed_lambdas.txt
+          echo "Empaquetando $module/$lambda"
+          ( cd "$dir" && npm install --omit=dev --no-audit --no-fund >/dev/null 2>&1 || true
+            zip -qr "$CODEBUILD_SRC_DIR/dist/${module}-${lambda}.zip" . )
+        done
 
   post_build:
     commands:
-      - echo "Uploading artifacts to S3..."
-
+      - echo "Subiendo artefactos a S3..."
       - |
         for file in dist/*.zip; do
-
           [ -f "$file" ] || continue
-
           filename=$(basename "$file" .zip)
-
-          module=$(echo $filename | cut -d'-' -f1)
-          lambda=$(echo $filename | cut -d'-' -f2-)
-
-          echo "================================="
-          echo "Uploading Lambda"
-          echo "Module: $module"
-          echo "Lambda: $lambda"
-          echo "Artifact: latest.zip"
-          echo "================================="
-
-          aws s3 cp \
-            "$file" \
-            "s3://$S3_BUCKET/lambdas/$module/$lambda/latest.zip"
-
+          module=$(echo "$filename" | cut -d'-' -f1)
+          lambda=$(echo "$filename" | cut -d'-' -f2-)
+          aws s3 cp "$file" "s3://$S3_BUCKET/lambdas/$module/$lambda/latest.zip"
         done
-
-      - echo "Build completed successfully"
+      - echo "Disparando el pipeline de infraestructura para aplicar Terraform..."
+      - aws codebuild start-build --project-name "$INFRA_PROJECT" --region "$AWS_REGION" || echo "No se pudo disparar infra (revisar permisos)"
+      - echo "Build de la app completado"

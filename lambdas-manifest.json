@@ -1,0 +1,63 @@
+[
+  {"module":"auth","lambda":"login","name":"stay-auth-login","s3_key":"lambdas/auth/login/latest.zip","path":"/auth/login","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"auth","lambda":"register","name":"stay-auth-register","s3_key":"lambdas/auth/register/latest.zip","path":"/auth/register","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"calificacion","lambda":"create-calificacion","name":"stay-calificacion-create-calificacion","s3_key":"lambdas/calificacion/create-calificacion/latest.zip","path":"/calificacion","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"calificacion","lambda":"delete-calificacion","name":"stay-calificacion-delete-calificacion","s3_key":"lambdas/calificacion/delete-calificacion/latest.zip","path":"/calificacion/{id_calificacion}","method":"DELETE","runtime":"nodejs20.x"}
+,
+  {"module":"calificacion","lambda":"obtener-calificacion","name":"stay-calificacion-obtener-calificacion","s3_key":"lambdas/calificacion/obtener-calificacion/latest.zip","path":"/calificacion","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"calificacion","lambda":"update-calificacion","name":"stay-calificacion-update-calificacion","s3_key":"lambdas/calificacion/update-calificacion/latest.zip","path":"/calificacion/{id_calificacion}","method":"PUT","runtime":"nodejs20.x"}
+,
+  {"module":"evento-calificacion","lambda":"create-evento-calificacion","name":"stay-evento-calificacion-create-evento-calificacion","s3_key":"lambdas/evento-calificacion/create-evento-calificacion/latest.zip","path":"/evento-calificacion","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"evento-calificacion","lambda":"delete-evento-calificacion","name":"stay-evento-calificacion-delete-evento-calificacion","s3_key":"lambdas/evento-calificacion/delete-evento-calificacion/latest.zip","path":"/evento-calificacion/{id_evento}","method":"DELETE","runtime":"nodejs20.x"}
+,
+  {"module":"evento-calificacion","lambda":"get-evento-calificacion","name":"stay-evento-calificacion-get-evento-calificacion","s3_key":"lambdas/evento-calificacion/get-evento-calificacion/latest.zip","path":"/evento-calificacion/{id_evento}","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"events","lambda":"create-evento","name":"stay-events-create-evento","s3_key":"lambdas/events/create-evento/latest.zip","path":"/evento","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"events","lambda":"delete-evento","name":"stay-events-delete-evento","s3_key":"lambdas/events/delete-evento/latest.zip","path":"/evento/{id}","method":"DELETE","runtime":"nodejs20.x"}
+,
+  {"module":"events","lambda":"read-evento","name":"stay-events-read-evento","s3_key":"lambdas/events/read-evento/latest.zip","path":"/evento/{id}","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"events","lambda":"read-eventos","name":"stay-events-read-eventos","s3_key":"lambdas/events/read-eventos/latest.zip","path":"/evento","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"events","lambda":"update-evento","name":"stay-events-update-evento","s3_key":"lambdas/events/update-evento/latest.zip","path":"/evento/{id}","method":"PUT","runtime":"nodejs20.x"}
+,
+  {"module":"example","lambda":"hello-world","name":"stay-example-hello-world","s3_key":"lambdas/example/hello-world/latest.zip","path":"/hello","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"propiedad-calificacion","lambda":"create-propiedad-calificacion","name":"stay-propiedad-calificacion-create-propiedad-calificacion","s3_key":"lambdas/propiedad-calificacion/create-propiedad-calificacion/latest.zip","path":"/propiedad-calificacion","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"propiedad-evento","lambda":"create-propiedad-evento","name":"stay-propiedad-evento-create-propiedad-evento","s3_key":"lambdas/propiedad-evento/create-propiedad-evento/latest.zip","path":"/propiedad-evento","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"propiedad","lambda":"create-propiedad","name":"stay-propiedad-create-propiedad","s3_key":"lambdas/propiedad/create-propiedad/latest.zip","path":"/propiedad","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"propiedad","lambda":"delete-propiedad","name":"stay-propiedad-delete-propiedad","s3_key":"lambdas/propiedad/delete-propiedad/latest.zip","path":"/propiedad/{id_propiedad}","method":"DELETE","runtime":"nodejs20.x"}
+,
+  {"module":"propiedad","lambda":"get-propiedades","name":"stay-propiedad-get-propiedades","s3_key":"lambdas/propiedad/get-propiedades/latest.zip","path":"/propiedad","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"propiedad","lambda":"update-propiedad","name":"stay-propiedad-update-propiedad","s3_key":"lambdas/propiedad/update-propiedad/latest.zip","path":"/propiedad/{id_propiedad}","method":"PUT","runtime":"nodejs20.x"}
+,
+  {"module":"users","lambda":"create-role","name":"stay-users-create-role","s3_key":"lambdas/users/create-role/latest.zip","path":"/roles","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"users","lambda":"create-user","name":"stay-users-create-user","s3_key":"lambdas/users/create-user/latest.zip","path":"/usuarios","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"users","lambda":"delete-role","name":"stay-users-delete-role","s3_key":"lambdas/users/delete-role/latest.zip","path":"/roles/{id}","method":"DELETE","runtime":"nodejs20.x"}
+,
+  {"module":"users","lambda":"delete-user","name":"stay-users-delete-user","s3_key":"lambdas/users/delete-user/latest.zip","path":"/usuarios/{id}","method":"DELETE","runtime":"nodejs20.x"}
+,
+  {"module":"users","lambda":"get-role-by-id","name":"stay-users-get-role-by-id","s3_key":"lambdas/users/get-role-by-id/latest.zip","path":"/roles/{id}","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"users","lambda":"get-user-by-id","name":"stay-users-get-user-by-id","s3_key":"lambdas/users/get-user-by-id/latest.zip","path":"/usuarios/{id}","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"users","lambda":"get-users","name":"stay-users-get-users","s3_key":"lambdas/users/get-users/latest.zip","path":"/usuarios","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"users","lambda":"read-roles","name":"stay-users-read-roles","s3_key":"lambdas/users/read-roles/latest.zip","path":"/roles","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"users","lambda":"update-role","name":"stay-users-update-role","s3_key":"lambdas/users/update-role/latest.zip","path":"/roles/{id}","method":"PUT","runtime":"nodejs20.x"}
+,
+  {"module":"users","lambda":"update-user","name":"stay-users-update-user","s3_key":"lambdas/users/update-user/latest.zip","path":"/usuarios/{id}","method":"PUT","runtime":"nodejs20.x"}
+]

@@ -1,0 +1,7 @@
+{
+  "path": "/auth/login",
+  "method": "POST",
+  "timeout": 15,
+  "memory": 256,
+  "runtime": "nodejs20.x"
+}
