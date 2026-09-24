@@ -1,0 +1,39 @@
+{
+  "name": "stay-serverless-app",
+  "version": "1.0.0",
+  "description": "Lambdas de la app Stay con pruebas unitarias y cobertura",
+  "private": true,
+  "scripts": {
+    "test": "jest",
+    "test:coverage": "jest --coverage"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.1139.0",
+    "@aws-sdk/client-secrets-manager": "^3.1139.0",
+    "jest": "^29.7.0",
+    "sequelize": "^6.37.8"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/tests"
+    ],
+    "collectCoverage": true,
+    "coverageDirectory": "coverage",
+    "coverageReporters": [
+      "text-summary",
+      "lcov"
+    ],
+    "collectCoverageFrom": [
+      "lambdas/**/handler.js",
+      "!lambdas/**/node_modules/**",
+      "!lambdas/notifications/**"
+    ],
+    "moduleNameMapper": {
+      "^@aws-sdk/client-cognito-identity-provider$": "<rootDir>/node_modules/@aws-sdk/client-cognito-identity-provider",
+      "^@aws-sdk/client-secrets-manager$": "<rootDir>/node_modules/@aws-sdk/client-secrets-manager",
+      "^sequelize$": "<rootDir>/node_modules/sequelize"
+    },
+    "clearMocks": true
+  }
+}
