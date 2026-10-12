@@ -1,28 +1,5 @@
 const { DataTypes, Sequelize } = require('sequelize');
 
-// Modelo Rol (tabla "rol")
-function defineRol(sequelize) {
-    return sequelize.define('Rol', {
-        id_rol: {
-            type: DataTypes.UUID,
-            defaultValue: Sequelize.literal('uuidv7()'),
-            primaryKey: true,
-            field: 'id_rol'
-        },
-        nombre: {
-            type: DataTypes.STRING(50),
-            allowNull: false,
-            unique: true,
-            field: 'nombre'
-        },
-        eliminado: {
-            type: DataTypes.BOOLEAN,
-            defaultValue: false,
-            field: 'eliminado'
-        }
-    }, { tableName: 'rol', timestamps: false });
-}
-
 // Modelo Usuario (tabla "usuario")
 function defineUsuario(sequelize) {
     return sequelize.define('Usuario', {
@@ -52,11 +29,6 @@ function defineUsuario(sequelize) {
             type: DataTypes.INTEGER,
             allowNull: true,
             field: 'edad'
-        },
-        id_rol: {
-            type: DataTypes.UUID,
-            allowNull: false,
-            field: 'id_rol'
         },
         cognito_sub: {
             type: DataTypes.STRING(100),
@@ -119,4 +91,4 @@ function definePropietario(sequelize) {
     }, { tableName: 'propietario', timestamps: false });
 }
 
-module.exports = { defineRol, defineUsuario, defineCliente, definePropietario };
+module.exports = { defineUsuario, defineCliente, definePropietario };

@@ -6,7 +6,6 @@ const {
 } = require('@aws-sdk/client-cognito-identity-provider');
 const { getSequelizeInstance } = require('./db');
 const {
-    defineRol,
     defineUsuario,
     defineCliente,
     definePropietario
@@ -19,6 +18,19 @@ function resp(statusCode, obj) {
     return { statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) };
 }
 
+// Normaliza el rol recibido a los valores canónicos 'Usuario'/'Propietario'.
+// Acepta alias case-insensitive: 'usuario'/'user' => 'Usuario', 'propietario'/'owner' => 'Propietario'.
+// Devuelve 'Usuario' por defecto cuando no se envía rol y null si el valor no es mapeable.
+function normalizeRol(input) {
+    if (input === undefined || input === null) return 'Usuario';
+    if (typeof input !== 'string') return null;
+    const v = input.trim().toLowerCase();
+    if (v === '') return 'Usuario';
+    if (v === 'usuario' || v === 'user') return 'Usuario';
+    if (v === 'propietario' || v === 'owner') return 'Propietario';
+    return null;
+}
+
 exports.handler = async (event) => {
     let body;
     try {
@@ -27,7 +39,9 @@ exports.handler = async (event) => {
         return resp(400, { error: 'El cuerpo de la petición no es JSON válido' });
     }
 
-    const { nombre, correo_electronico, contrasena, edad, rol } = body;
+    const { nombre, correo_electronico, contrasena, edad } = body;
+    const rolInput = body.rol ?? body.role;
+    const { suscrito, foto_nit, foto_cedula } = body;
 
     // --- Validaciones ---
     if (!nombre || nombre.trim() === '') return resp(400, { error: 'El campo nombre es requerido' });
@@ -43,9 +57,34 @@ exports.handler = async (event) => {
         return resp(400, { error: 'La edad debe ser un número entero mayor o igual a 0' });
     }
 
-    const rolNombre = (rol || 'Usuario').trim();
-    if (!['Usuario', 'Propietario'].includes(rolNombre)) {
-        return resp(400, { error: "El rol debe ser 'Usuario' o 'Propietario'" });
+    const rolNombre = normalizeRol(rolInput);
+    if (rolNombre === null) {
+        return resp(400, { error: "El rol debe ser 'Usuario'/'user' o 'Propietario'/'owner'" });
+    }
+
+    // --- Validación de campos extra según el rol (antes de tocar Cognito) ---
+    if (rolNombre === 'Usuario') {
+        if (suscrito !== undefined && typeof suscrito !== 'boolean') {
+            return resp(400, { error: 'El campo suscrito debe ser booleano' });
+        }
+    } else {
+        // Propietario: validar foto_nit / foto_cedula (igual que create-propietario)
+        if (foto_nit !== undefined && foto_nit !== null) {
+            if (typeof foto_nit !== 'string' || foto_nit.trim() === '') {
+                return resp(400, { error: 'El campo foto_nit debe ser una cadena no vacía o null' });
+            }
+            if (foto_nit.length > 500) {
+                return resp(400, { error: 'La foto_nit no puede superar los 500 caracteres' });
+            }
+        }
+        if (foto_cedula !== undefined && foto_cedula !== null) {
+            if (typeof foto_cedula !== 'string' || foto_cedula.trim() === '') {
+                return resp(400, { error: 'El campo foto_cedula debe ser una cadena no vacía o null' });
+            }
+            if (foto_cedula.length > 500) {
+                return resp(400, { error: 'La foto de cedula no puede superar los 500 caracteres' });
+            }
+        }
     }
 
     const correo = correo_electronico.trim().toLowerCase();
@@ -93,33 +132,33 @@ exports.handler = async (event) => {
         return resp(500, { error: 'No se pudo conectar a la base de datos', message: e.message });
     }
 
-    const Rol = defineRol(sequelize);
     const Usuario = defineUsuario(sequelize);
     const Cliente = defineCliente(sequelize);
     const Propietario = definePropietario(sequelize);
 
     const t = await sequelize.transaction();
     try {
-        const rolRow = await Rol.findOne({ where: { nombre: rolNombre }, transaction: t });
-        if (!rolRow) {
-            await t.rollback();
-            await safeDeleteCognito(correo);
-            return resp(400, { error: `El rol '${rolNombre}' no existe en la base de datos` });
-        }
-
         const nuevo = await Usuario.create({
             nombre: nombre.trim(),
             correo_electronico: correo,
             contrasena: 'COGNITO', // la contraseña real la gestiona Cognito
             edad: edad ?? null,
-            id_rol: rolRow.id_rol,
             cognito_sub: cognitoSub
         }, { transaction: t });
 
+        // El rol se determina por herencia de tablas: fila en propietario => 'Propietario',
+        // fila en cliente => 'Usuario'. No existe tabla/columna de rol.
         if (rolNombre === 'Propietario') {
-            await Propietario.create({ id_usuario: nuevo.id_usuario }, { transaction: t });
+            await Propietario.create({
+                id_usuario: nuevo.id_usuario,
+                ...(foto_nit !== undefined ? { foto_nit: foto_nit === null ? null : foto_nit.trim() } : {}),
+                ...(foto_cedula !== undefined ? { foto_cedula: foto_cedula === null ? null : foto_cedula.trim() } : {})
+            }, { transaction: t });
         } else {
-            await Cliente.create({ id_usuario: nuevo.id_usuario, suscrito: false }, { transaction: t });
+            await Cliente.create({
+                id_usuario: nuevo.id_usuario,
+                ...(suscrito !== undefined ? { suscrito } : {})
+            }, { transaction: t });
         }
 
         await t.commit();

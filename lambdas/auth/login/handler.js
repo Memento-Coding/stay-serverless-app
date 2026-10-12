@@ -3,7 +3,7 @@ const {
     AdminInitiateAuthCommand
 } = require('@aws-sdk/client-cognito-identity-provider');
 const { getSequelizeInstance } = require('./db');
-const { defineRol, defineUsuario } = require('./models');
+const { defineUsuario, defineCliente, definePropietario } = require('./models');
 
 const cognito = new CognitoIdentityProviderClient({ region: process.env.AWS_REGION });
 const USER_POOL_ID = process.env.COGNITO_USER_POOL_ID;
@@ -63,16 +63,20 @@ exports.handler = async (event) => {
     let perfil = null;
     try {
         const sequelize = await getSequelizeInstance();
-        const Rol = defineRol(sequelize);
         const Usuario = defineUsuario(sequelize);
+        const Cliente = defineCliente(sequelize);
+        const Propietario = definePropietario(sequelize);
         const usuario = await Usuario.findOne({ where: { correo_electronico: correo, eliminado: false } });
         if (usuario) {
-            const rol = await Rol.findByPk(usuario.id_rol);
+            // El rol se deriva por herencia de tablas, nunca se sobrescribe en login.
+            const prop = await Propietario.findByPk(usuario.id_usuario);
+            const cli = prop ? null : await Cliente.findByPk(usuario.id_usuario);
+            const rol = prop ? 'Propietario' : (cli ? 'Usuario' : null);
             perfil = {
                 id_usuario: usuario.id_usuario,
                 nombre: usuario.nombre,
                 correo_electronico: usuario.correo_electronico,
-                rol: rol ? rol.nombre : null
+                rol
             };
         }
     } catch (e) {

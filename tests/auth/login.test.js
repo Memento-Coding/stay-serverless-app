@@ -9,12 +9,13 @@ jest.mock('@aws-sdk/client-cognito-identity-provider', () => ({
 }));
 jest.mock('../../lambdas/auth/login/db', () => ({ getSequelizeInstance: jest.fn() }));
 jest.mock('../../lambdas/auth/login/models', () => ({
-    defineRol: jest.fn(),
-    defineUsuario: jest.fn()
+    defineUsuario: jest.fn(),
+    defineCliente: jest.fn(),
+    definePropietario: jest.fn()
 }));
 
 const { getSequelizeInstance } = require(DB);
-const { defineRol, defineUsuario } = require(MODELS);
+const { defineUsuario, defineCliente, definePropietario } = require(MODELS);
 const { handler } = require(HANDLER);
 
 function load() {
@@ -30,8 +31,9 @@ const authOk = () => ({
 beforeEach(() => {
     mockSend.mockReset();
     getSequelizeInstance.mockReset();
-    defineRol.mockReset();
     defineUsuario.mockReset();
+    defineCliente.mockReset();
+    definePropietario.mockReset();
 });
 
 test('400 cuando el body no es JSON válido', async () => {
@@ -62,13 +64,14 @@ test('500 con error inesperado de Cognito', async () => {
     expect(res.statusCode).toBe(500);
 });
 
-test('200 con perfil de usuario cuando RDS responde', async () => {
+test('200 rol Usuario cuando existe fila en cliente', async () => {
     mockSend.mockResolvedValueOnce(authOk());
     getSequelizeInstance.mockResolvedValue({});
     defineUsuario.mockReturnValue({
-        findOne: jest.fn().mockResolvedValue({ id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'a@b.com', id_rol: 'r1' })
+        findOne: jest.fn().mockResolvedValue({ id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'a@b.com' })
     });
-    defineRol.mockReturnValue({ findByPk: jest.fn().mockResolvedValue({ nombre: 'Usuario' }) });
+    definePropietario.mockReturnValue({ findByPk: jest.fn().mockResolvedValue(null) });
+    defineCliente.mockReturnValue({ findByPk: jest.fn().mockResolvedValue({ id_usuario: 'u1' }) });
     const res = await load()({ body: JSON.stringify({ correo_electronico: 'A@b.com ', contrasena: 'x' }) });
     expect(res.statusCode).toBe(200);
     const b = JSON.parse(res.body);
@@ -76,11 +79,38 @@ test('200 con perfil de usuario cuando RDS responde', async () => {
     expect(b.usuario.rol).toBe('Usuario');
 });
 
+test('200 rol Propietario cuando existe fila en propietario', async () => {
+    mockSend.mockResolvedValueOnce(authOk());
+    getSequelizeInstance.mockResolvedValue({});
+    defineUsuario.mockReturnValue({
+        findOne: jest.fn().mockResolvedValue({ id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'a@b.com' })
+    });
+    definePropietario.mockReturnValue({ findByPk: jest.fn().mockResolvedValue({ id_usuario: 'u1' }) });
+    defineCliente.mockReturnValue({ findByPk: jest.fn() });
+    const res = await load()({ body: JSON.stringify({ correo_electronico: 'a@b.com', contrasena: 'x' }) });
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body).usuario.rol).toBe('Propietario');
+});
+
+test('200 rol null cuando no hay fila hija', async () => {
+    mockSend.mockResolvedValueOnce(authOk());
+    getSequelizeInstance.mockResolvedValue({});
+    defineUsuario.mockReturnValue({
+        findOne: jest.fn().mockResolvedValue({ id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'a@b.com' })
+    });
+    definePropietario.mockReturnValue({ findByPk: jest.fn().mockResolvedValue(null) });
+    defineCliente.mockReturnValue({ findByPk: jest.fn().mockResolvedValue(null) });
+    const res = await load()({ body: JSON.stringify({ correo_electronico: 'a@b.com', contrasena: 'x' }) });
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body).usuario.rol).toBeNull();
+});
+
 test('200 aunque no exista el perfil en RDS', async () => {
     mockSend.mockResolvedValueOnce(authOk());
     getSequelizeInstance.mockResolvedValue({});
     defineUsuario.mockReturnValue({ findOne: jest.fn().mockResolvedValue(null) });
-    defineRol.mockReturnValue({ findByPk: jest.fn() });
+    definePropietario.mockReturnValue({ findByPk: jest.fn() });
+    defineCliente.mockReturnValue({ findByPk: jest.fn() });
     const res = await load()({ body: JSON.stringify({ correo_electronico: 'a@b.com', contrasena: 'x' }) });
     expect(res.statusCode).toBe(200);
     expect(JSON.parse(res.body).usuario).toBeNull();

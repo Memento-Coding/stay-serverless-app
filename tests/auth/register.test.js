@@ -9,7 +9,6 @@ jest.mock('@aws-sdk/client-cognito-identity-provider', () => ({
 }));
 jest.mock('../../lambdas/auth/register/db', () => ({ getSequelizeInstance: jest.fn() }));
 jest.mock('../../lambdas/auth/register/models', () => ({
-    defineRol: jest.fn(),
     defineUsuario: jest.fn(),
     defineCliente: jest.fn(),
     definePropietario: jest.fn()
@@ -32,6 +31,16 @@ function validBody(over = {}) {
 
 function fakeTx() {
     return { commit: jest.fn().mockResolvedValue(), rollback: jest.fn().mockResolvedValue() };
+}
+
+// Prepara mocks de modelos para un registro exitoso y devuelve los spies de create.
+function mockModelsOk() {
+    const clienteCreate = jest.fn().mockResolvedValue({});
+    const propCreate = jest.fn().mockResolvedValue({});
+    models.defineUsuario.mockReturnValue({ create: jest.fn().mockResolvedValue({ id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'ana@b.com' }) });
+    models.defineCliente.mockReturnValue({ create: clienteCreate });
+    models.definePropietario.mockReturnValue({ create: propCreate });
+    return { clienteCreate, propCreate };
 }
 
 beforeEach(() => {
@@ -57,6 +66,24 @@ test.each([
     expect((await load()({ body: validBody(over) })).statusCode).toBe(400);
 });
 
+test('400 por rol inválido antes de llamar a Cognito', async () => {
+    const res = await load()({ body: validBody({ rol: 'Admin' }) });
+    expect(res.statusCode).toBe(400);
+    expect(mockSend).not.toHaveBeenCalled();
+});
+
+test('400 si suscrito no es booleano (Usuario), sin llamar a Cognito', async () => {
+    const res = await load()({ body: validBody({ rol: 'Usuario', suscrito: 'yes' }) });
+    expect(res.statusCode).toBe(400);
+    expect(mockSend).not.toHaveBeenCalled();
+});
+
+test('400 si foto_nit supera 500 caracteres (Propietario), sin llamar a Cognito', async () => {
+    const res = await load()({ body: validBody({ rol: 'owner', foto_nit: 'x'.repeat(501) }) });
+    expect(res.statusCode).toBe(400);
+    expect(mockSend).not.toHaveBeenCalled();
+});
+
 test('409 si el usuario ya existe en Cognito', async () => {
     mockSend.mockRejectedValueOnce(Object.assign(new Error('x'), { name: 'UsernameExistsException' }));
     expect((await load()({ body: validBody() })).statusCode).toBe(409);
@@ -72,33 +99,20 @@ test('500 si falla la conexión a la BD (con rollback en Cognito)', async () => 
     getSequelizeInstance.mockRejectedValue(new Error('db down'));
     const res = await load()({ body: validBody() });
     expect(res.statusCode).toBe(500);
-});
-
-test('400 si el rol no existe en la BD', async () => {
-    mockSend.mockResolvedValue({ User: { Attributes: [{ Name: 'sub', Value: 's1' }] } });
-    const tx = fakeTx();
-    getSequelizeInstance.mockResolvedValue({ transaction: jest.fn().mockResolvedValue(tx) });
-    models.defineRol.mockReturnValue({ findOne: jest.fn().mockResolvedValue(null) });
-    models.defineUsuario.mockReturnValue({ create: jest.fn() });
-    models.defineCliente.mockReturnValue({ create: jest.fn() });
-    models.definePropietario.mockReturnValue({ create: jest.fn() });
-    const res = await load()({ body: validBody() });
-    expect(res.statusCode).toBe(400);
-    expect(tx.rollback).toHaveBeenCalled();
+    // Rollback en Cognito: AdminCreateUser + AdminSetUserPassword + AdminDeleteUser
+    expect(mockSend).toHaveBeenCalledTimes(3);
 });
 
 test('201 registro exitoso como Usuario (crea Cliente)', async () => {
     mockSend.mockResolvedValue({ User: { Attributes: [{ Name: 'sub', Value: 's1' }] } });
     const tx = fakeTx();
     getSequelizeInstance.mockResolvedValue({ transaction: jest.fn().mockResolvedValue(tx) });
-    models.defineRol.mockReturnValue({ findOne: jest.fn().mockResolvedValue({ id_rol: 'r1' }) });
-    const clienteCreate = jest.fn().mockResolvedValue({});
-    models.defineUsuario.mockReturnValue({ create: jest.fn().mockResolvedValue({ id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'ana@b.com' }) });
-    models.defineCliente.mockReturnValue({ create: clienteCreate });
-    models.definePropietario.mockReturnValue({ create: jest.fn() });
+    const { clienteCreate } = mockModelsOk();
     const res = await load()({ body: validBody() });
     expect(res.statusCode).toBe(201);
     expect(clienteCreate).toHaveBeenCalled();
+    expect(clienteCreate.mock.calls[0][0].id_usuario).toBe('u1');
+    expect(JSON.parse(res.body).rol).toBe('Usuario');
     expect(tx.commit).toHaveBeenCalled();
 });
 
@@ -106,21 +120,44 @@ test('201 registro exitoso como Propietario (crea Propietario)', async () => {
     mockSend.mockResolvedValue({ User: { Attributes: [{ Name: 'sub', Value: 's1' }] } });
     const tx = fakeTx();
     getSequelizeInstance.mockResolvedValue({ transaction: jest.fn().mockResolvedValue(tx) });
-    models.defineRol.mockReturnValue({ findOne: jest.fn().mockResolvedValue({ id_rol: 'r1' }) });
-    const propCreate = jest.fn().mockResolvedValue({});
-    models.defineUsuario.mockReturnValue({ create: jest.fn().mockResolvedValue({ id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'ana@b.com' }) });
-    models.defineCliente.mockReturnValue({ create: jest.fn() });
-    models.definePropietario.mockReturnValue({ create: propCreate });
-    const res = await load()({ body: validBody({ rol: 'Propietario' }) });
+    const { propCreate } = mockModelsOk();
+    const res = await load()({ body: validBody({ rol: 'Propietario', foto_nit: 'nit.png', foto_cedula: 'ced.png' }) });
     expect(res.statusCode).toBe(201);
     expect(propCreate).toHaveBeenCalled();
+    const arg = propCreate.mock.calls[0][0];
+    expect(arg.id_usuario).toBe('u1');
+    expect(arg.foto_nit).toBe('nit.png');
+    expect(arg.foto_cedula).toBe('ced.png');
+    expect(JSON.parse(res.body).rol).toBe('Propietario');
+});
+
+test('201 con alias role:"user" => crea Cliente y rol canónico Usuario', async () => {
+    mockSend.mockResolvedValue({ User: { Attributes: [{ Name: 'sub', Value: 's1' }] } });
+    const tx = fakeTx();
+    getSequelizeInstance.mockResolvedValue({ transaction: jest.fn().mockResolvedValue(tx) });
+    const { clienteCreate } = mockModelsOk();
+    const res = await load()({ body: validBody({ rol: undefined, role: 'user', suscrito: true }) });
+    expect(res.statusCode).toBe(201);
+    expect(clienteCreate).toHaveBeenCalled();
+    expect(clienteCreate.mock.calls[0][0].suscrito).toBe(true);
+    expect(JSON.parse(res.body).rol).toBe('Usuario');
+});
+
+test('201 con alias role:"owner" => crea Propietario y rol canónico Propietario', async () => {
+    mockSend.mockResolvedValue({ User: { Attributes: [{ Name: 'sub', Value: 's1' }] } });
+    const tx = fakeTx();
+    getSequelizeInstance.mockResolvedValue({ transaction: jest.fn().mockResolvedValue(tx) });
+    const { propCreate } = mockModelsOk();
+    const res = await load()({ body: validBody({ rol: undefined, role: 'owner' }) });
+    expect(res.statusCode).toBe(201);
+    expect(propCreate).toHaveBeenCalled();
+    expect(JSON.parse(res.body).rol).toBe('Propietario');
 });
 
 test('409 si hay conflicto de unicidad al crear el perfil', async () => {
     mockSend.mockResolvedValue({ User: { Attributes: [{ Name: 'sub', Value: 's1' }] } });
     const tx = fakeTx();
     getSequelizeInstance.mockResolvedValue({ transaction: jest.fn().mockResolvedValue(tx) });
-    models.defineRol.mockReturnValue({ findOne: jest.fn().mockResolvedValue({ id_rol: 'r1' }) });
     models.defineUsuario.mockReturnValue({ create: jest.fn().mockRejectedValue(Object.assign(new Error('x'), { name: 'SequelizeUniqueConstraintError' })) });
     models.defineCliente.mockReturnValue({ create: jest.fn() });
     models.definePropietario.mockReturnValue({ create: jest.fn() });
