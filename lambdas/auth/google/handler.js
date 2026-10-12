@@ -12,19 +12,6 @@ function resp(statusCode, obj) {
     return { statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) };
 }
 
-// Normaliza el rol recibido a los valores canónicos 'Usuario'/'Propietario'.
-// Acepta alias case-insensitive: 'usuario'/'user' => 'Usuario', 'propietario'/'owner' => 'Propietario'.
-// Devuelve 'Usuario' por defecto cuando no se envía rol y null si el valor no es mapeable.
-function normalizeRol(input) {
-    if (input === undefined || input === null) return 'Usuario';
-    if (typeof input !== 'string') return null;
-    const v = input.trim().toLowerCase();
-    if (v === '') return 'Usuario';
-    if (v === 'usuario' || v === 'user') return 'Usuario';
-    if (v === 'propietario' || v === 'owner') return 'Propietario';
-    return null;
-}
-
 exports.handler = async (event) => {
     let body;
     try {
@@ -109,12 +96,8 @@ exports.handler = async (event) => {
             });
         }
 
-        // --- ALTA: cuenta nueva. Se usa el rol enviado por el front (default 'Usuario'). ---
-        const rolNombre = normalizeRol(body.rol ?? body.role);
-        if (rolNombre === null) {
-            return resp(400, { error: "El rol debe ser 'Usuario'/'user' o 'Propietario'/'owner'" });
-        }
-
+        // --- ALTA: cuenta nueva. Se crea SOLO la fila usuario (sin fila hija => rol null).
+        // La selección de rol se materializa después vía POST /auth/rol. ---
         const t = await sequelize.transaction();
         try {
             const nuevo = await Usuario.create({
@@ -124,13 +107,6 @@ exports.handler = async (event) => {
                 edad: null,
                 cognito_sub: sub
             }, { transaction: t });
-
-            // Fila hija según el rol (herencia de tablas; no existe tabla/columna de rol).
-            if (rolNombre === 'Propietario') {
-                await Propietario.create({ id_usuario: nuevo.id_usuario }, { transaction: t });
-            } else {
-                await Cliente.create({ id_usuario: nuevo.id_usuario, suscrito: false }, { transaction: t });
-            }
 
             await t.commit();
 
@@ -142,7 +118,7 @@ exports.handler = async (event) => {
                     id_usuario: nuevo.id_usuario,
                     nombre: nuevo.nombre,
                     correo_electronico: nuevo.correo_electronico,
-                    rol: rolNombre
+                    rol: null
                 }
             });
         } catch (error) {

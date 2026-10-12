@@ -51,7 +51,7 @@ test('400 cuando el body no es JSON válido', async () => {
 });
 
 test('400 cuando falta idToken', async () => {
-    const res = await load()({ body: JSON.stringify({ rol: 'Usuario' }) });
+    const res = await load()({ body: JSON.stringify({}) });
     expect(res.statusCode).toBe(400);
     expect(verifyIdToken).not.toHaveBeenCalled();
 });
@@ -62,7 +62,7 @@ test('401 cuando el idToken es inválido/expirado', async () => {
     expect(res.statusCode).toBe(401);
 });
 
-test('ALTA como Usuario por defecto (sin rol) crea Cliente', async () => {
+test('ALTA crea SOLO usuario (sin fila hija) y devuelve rol null, ignorando body.rol', async () => {
     verifyIdToken.mockResolvedValue(claimsOk());
     const tx = fakeTx();
     getSequelizeInstance.mockResolvedValue({ transaction: jest.fn().mockResolvedValue(tx) });
@@ -75,71 +75,18 @@ test('ALTA como Usuario por defecto (sin rol) crea Cliente', async () => {
     models.defineCliente.mockReturnValue({ create: clienteCreate, findByPk: jest.fn() });
     models.definePropietario.mockReturnValue({ create: propCreate, findByPk: jest.fn() });
 
-    const res = await load()({ body: JSON.stringify({ idToken: 'tok' }) });
+    // body.rol:'owner' debe ignorarse: el alta nunca crea fila hija.
+    const res = await load()({ body: JSON.stringify({ idToken: 'tok', rol: 'owner' }) });
     expect(res.statusCode).toBe(200);
     const b = JSON.parse(res.body);
-    expect(b.usuario.rol).toBe('Usuario');
+    expect(b.usuario.rol).toBeNull();
     expect(b.tokens).toBeNull();
-    expect(clienteCreate).toHaveBeenCalled();
-    expect(clienteCreate.mock.calls[0][0]).toEqual({ id_usuario: 'u1', suscrito: false });
+    expect(clienteCreate).not.toHaveBeenCalled();
     expect(propCreate).not.toHaveBeenCalled();
     expect(tx.commit).toHaveBeenCalled();
-    // El Usuario.create NO debe incluir id_rol.
+    // El Usuario.create NO debe incluir id_rol y sí el cognito_sub.
     expect(usuarioCreate.mock.calls[0][0]).not.toHaveProperty('id_rol');
     expect(usuarioCreate.mock.calls[0][0].cognito_sub).toBe('s1');
-});
-
-test('ALTA como Propietario (alias owner) crea Propietario', async () => {
-    verifyIdToken.mockResolvedValue(claimsOk());
-    const tx = fakeTx();
-    getSequelizeInstance.mockResolvedValue({ transaction: jest.fn().mockResolvedValue(tx) });
-
-    const clienteCreate = jest.fn().mockResolvedValue({});
-    const propCreate = jest.fn().mockResolvedValue({});
-    const usuarioCreate = jest.fn().mockResolvedValue({ id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'ana@b.com' });
-    models.defineUsuario.mockReturnValue({ findOne: jest.fn().mockResolvedValue(null), create: usuarioCreate });
-    models.defineCliente.mockReturnValue({ create: clienteCreate, findByPk: jest.fn() });
-    models.definePropietario.mockReturnValue({ create: propCreate, findByPk: jest.fn() });
-
-    const res = await load()({ body: JSON.stringify({ idToken: 'tok', role: 'owner' }) });
-    expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).usuario.rol).toBe('Propietario');
-    expect(propCreate).toHaveBeenCalled();
-    expect(propCreate.mock.calls[0][0]).toEqual({ id_usuario: 'u1' });
-    expect(clienteCreate).not.toHaveBeenCalled();
-});
-
-test('ALTA alias role:"user" => rol canónico Usuario', async () => {
-    verifyIdToken.mockResolvedValue(claimsOk());
-    const tx = fakeTx();
-    getSequelizeInstance.mockResolvedValue({ transaction: jest.fn().mockResolvedValue(tx) });
-    const clienteCreate = jest.fn().mockResolvedValue({});
-    models.defineUsuario.mockReturnValue({
-        findOne: jest.fn().mockResolvedValue(null),
-        create: jest.fn().mockResolvedValue({ id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'ana@b.com' })
-    });
-    models.defineCliente.mockReturnValue({ create: clienteCreate, findByPk: jest.fn() });
-    models.definePropietario.mockReturnValue({ create: jest.fn(), findByPk: jest.fn() });
-
-    const res = await load()({ body: JSON.stringify({ idToken: 'tok', role: 'user' }) });
-    expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).usuario.rol).toBe('Usuario');
-    expect(clienteCreate).toHaveBeenCalled();
-});
-
-test('400 ALTA con rol inválido', async () => {
-    verifyIdToken.mockResolvedValue(claimsOk());
-    const tx = fakeTx();
-    getSequelizeInstance.mockResolvedValue({ transaction: jest.fn().mockResolvedValue(tx) });
-    // Usuario no existe => ALTA; rol inválido debe cortar antes de crear nada.
-    const usuarioCreate = jest.fn();
-    models.defineUsuario.mockReturnValue({ findOne: jest.fn().mockResolvedValue(null), create: usuarioCreate });
-    models.defineCliente.mockReturnValue({ create: jest.fn(), findByPk: jest.fn() });
-    models.definePropietario.mockReturnValue({ create: jest.fn(), findByPk: jest.fn() });
-
-    const res = await load()({ body: JSON.stringify({ idToken: 'tok', rol: 'Admin' }) });
-    expect(res.statusCode).toBe(400);
-    expect(usuarioCreate).not.toHaveBeenCalled();
 });
 
 test('LOGIN usuario existente con fila en propietario => rol Propietario, ignora body.rol y no crea nada', async () => {
