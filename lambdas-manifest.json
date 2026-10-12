@@ -41,23 +41,13 @@
 ,
   {"module":"propiedad","lambda":"update-propiedad","name":"stay-propiedad-update-propiedad","s3_key":"lambdas/propiedad/update-propiedad/latest.zip","path":"/propiedad/{id_propiedad}","method":"PUT","runtime":"nodejs20.x"}
 ,
-  {"module":"users","lambda":"create-role","name":"stay-users-create-role","s3_key":"lambdas/users/create-role/latest.zip","path":"/roles","method":"POST","runtime":"nodejs20.x"}
-,
   {"module":"users","lambda":"create-user","name":"stay-users-create-user","s3_key":"lambdas/users/create-user/latest.zip","path":"/usuarios","method":"POST","runtime":"nodejs20.x"}
 ,
-  {"module":"users","lambda":"delete-role","name":"stay-users-delete-role","s3_key":"lambdas/users/delete-role/latest.zip","path":"/roles/{id}","method":"DELETE","runtime":"nodejs20.x"}
-,
   {"module":"users","lambda":"delete-user","name":"stay-users-delete-user","s3_key":"lambdas/users/delete-user/latest.zip","path":"/usuarios/{id}","method":"DELETE","runtime":"nodejs20.x"}
-,
-  {"module":"users","lambda":"get-role-by-id","name":"stay-users-get-role-by-id","s3_key":"lambdas/users/get-role-by-id/latest.zip","path":"/roles/{id}","method":"GET","runtime":"nodejs20.x"}
 ,
   {"module":"users","lambda":"get-user-by-id","name":"stay-users-get-user-by-id","s3_key":"lambdas/users/get-user-by-id/latest.zip","path":"/usuarios/{id}","method":"GET","runtime":"nodejs20.x"}
 ,
   {"module":"users","lambda":"get-users","name":"stay-users-get-users","s3_key":"lambdas/users/get-users/latest.zip","path":"/usuarios","method":"GET","runtime":"nodejs20.x"}
-,
-  {"module":"users","lambda":"read-roles","name":"stay-users-read-roles","s3_key":"lambdas/users/read-roles/latest.zip","path":"/roles","method":"GET","runtime":"nodejs20.x"}
-,
-  {"module":"users","lambda":"update-role","name":"stay-users-update-role","s3_key":"lambdas/users/update-role/latest.zip","path":"/roles/{id}","method":"PUT","runtime":"nodejs20.x"}
 ,
   {"module":"users","lambda":"update-user","name":"stay-users-update-user","s3_key":"lambdas/users/update-user/latest.zip","path":"/usuarios/{id}","method":"PUT","runtime":"nodejs20.x"}
 ]
