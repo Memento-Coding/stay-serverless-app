@@ -35,3 +35,6 @@ coverage/
 # AWS SAM / Serverless artifacts
 .aws-sam/
 .serverless/
+
+# Artefactos de workflows de agentes (planes, reviews, mocks) — no son código del proyecto
+.agents/
