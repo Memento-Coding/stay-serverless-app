@@ -1,7 +1,13 @@
 [
+  {"module":"auth","lambda":"google","name":"stay-auth-google","s3_key":"lambdas/auth/google/latest.zip","path":"/auth/google","method":"POST","runtime":"nodejs20.x"}
+,
   {"module":"auth","lambda":"login","name":"stay-auth-login","s3_key":"lambdas/auth/login/latest.zip","path":"/auth/login","method":"POST","runtime":"nodejs20.x"}
 ,
   {"module":"auth","lambda":"register","name":"stay-auth-register","s3_key":"lambdas/auth/register/latest.zip","path":"/auth/register","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"auth","lambda":"rol","name":"stay-auth-rol","s3_key":"lambdas/auth/rol/latest.zip","path":"/auth/rol","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"auth","lambda":"upload-url","name":"stay-auth-upload-url","s3_key":"lambdas/auth/upload-url/latest.zip","path":"/auth/upload-url","method":"POST","runtime":"nodejs20.x"}
 ,
   {"module":"calificacion","lambda":"create-calificacion","name":"stay-calificacion-create-calificacion","s3_key":"lambdas/calificacion/create-calificacion/latest.zip","path":"/calificacion","method":"POST","runtime":"nodejs20.x"}
 ,
@@ -10,6 +16,16 @@
   {"module":"calificacion","lambda":"obtener-calificacion","name":"stay-calificacion-obtener-calificacion","s3_key":"lambdas/calificacion/obtener-calificacion/latest.zip","path":"/calificacion","method":"GET","runtime":"nodejs20.x"}
 ,
   {"module":"calificacion","lambda":"update-calificacion","name":"stay-calificacion-update-calificacion","s3_key":"lambdas/calificacion/update-calificacion/latest.zip","path":"/calificacion/{id_calificacion}","method":"PUT","runtime":"nodejs20.x"}
+,
+  {"module":"clientes","lambda":"create-cliente","name":"stay-clientes-create-cliente","s3_key":"lambdas/clientes/create-cliente/latest.zip","path":"/clientes","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"clientes","lambda":"delete-cliente","name":"stay-clientes-delete-cliente","s3_key":"lambdas/clientes/delete-cliente/latest.zip","path":"/clientes/{id}","method":"DELETE","runtime":"nodejs20.x"}
+,
+  {"module":"clientes","lambda":"get-cliente-by-id","name":"stay-clientes-get-cliente-by-id","s3_key":"lambdas/clientes/get-cliente-by-id/latest.zip","path":"/clientes/{id}","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"clientes","lambda":"get-clientes","name":"stay-clientes-get-clientes","s3_key":"lambdas/clientes/get-clientes/latest.zip","path":"/clientes","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"clientes","lambda":"update-cliente","name":"stay-clientes-update-cliente","s3_key":"lambdas/clientes/update-cliente/latest.zip","path":"/clientes/{id}","method":"PUT","runtime":"nodejs20.x"}
 ,
   {"module":"evento-calificacion","lambda":"create-evento-calificacion","name":"stay-evento-calificacion-create-evento-calificacion","s3_key":"lambdas/evento-calificacion/create-evento-calificacion/latest.zip","path":"/evento-calificacion","method":"POST","runtime":"nodejs20.x"}
 ,
@@ -20,6 +36,10 @@
   {"module":"events","lambda":"create-evento","name":"stay-events-create-evento","s3_key":"lambdas/events/create-evento/latest.zip","path":"/evento","method":"POST","runtime":"nodejs20.x"}
 ,
   {"module":"events","lambda":"delete-evento","name":"stay-events-delete-evento","s3_key":"lambdas/events/delete-evento/latest.zip","path":"/evento/{id}","method":"DELETE","runtime":"nodejs20.x"}
+,
+  {"module":"events","lambda":"get-eventos-by-name","name":"stay-events-get-eventos-by-name","s3_key":"lambdas/events/get-eventos-by-name/latest.zip","path":"/evento/nombre/{nombre}","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"events","lambda":"get-eventos-by-propietario-id","name":"stay-events-get-eventos-by-propietario-id","s3_key":"lambdas/events/get-eventos-by-propietario-id/latest.zip","path":"/eventos/propietario/{id_propietario}","method":"GET","runtime":"nodejs20.x"}
 ,
   {"module":"events","lambda":"read-evento","name":"stay-events-read-evento","s3_key":"lambdas/events/read-evento/latest.zip","path":"/evento/{id}","method":"GET","runtime":"nodejs20.x"}
 ,
@@ -37,9 +57,23 @@
 ,
   {"module":"propiedad","lambda":"delete-propiedad","name":"stay-propiedad-delete-propiedad","s3_key":"lambdas/propiedad/delete-propiedad/latest.zip","path":"/propiedad/{id_propiedad}","method":"DELETE","runtime":"nodejs20.x"}
 ,
+  {"module":"propiedad","lambda":"get-propiedades-by-name","name":"stay-propiedad-get-propiedades-by-name","s3_key":"lambdas/propiedad/get-propiedades-by-name/latest.zip","path":"/propiedad/nombre/{nombre}","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"propiedad","lambda":"get-propiedades-by-propietario-id","name":"stay-propiedad-get-propiedades-by-propietario-id","s3_key":"lambdas/propiedad/get-propiedades-by-propietario-id/latest.zip","path":"/propiedad/propietario/{propietarioId}","method":"GET","runtime":"nodejs20.x"}
+,
   {"module":"propiedad","lambda":"get-propiedades","name":"stay-propiedad-get-propiedades","s3_key":"lambdas/propiedad/get-propiedades/latest.zip","path":"/propiedad","method":"GET","runtime":"nodejs20.x"}
 ,
   {"module":"propiedad","lambda":"update-propiedad","name":"stay-propiedad-update-propiedad","s3_key":"lambdas/propiedad/update-propiedad/latest.zip","path":"/propiedad/{id_propiedad}","method":"PUT","runtime":"nodejs20.x"}
+,
+  {"module":"propietarios","lambda":"create-propietario","name":"stay-propietarios-create-propietario","s3_key":"lambdas/propietarios/create-propietario/latest.zip","path":"/propietarios","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"propietarios","lambda":"delete-propietario","name":"stay-propietarios-delete-propietario","s3_key":"lambdas/propietarios/delete-propietario/latest.zip","path":"/propietarios/{id}","method":"DELETE","runtime":"nodejs20.x"}
+,
+  {"module":"propietarios","lambda":"get-propietario-by-id","name":"stay-propietarios-get-propietario-by-id","s3_key":"lambdas/propietarios/get-propietario-by-id/latest.zip","path":"/propietarios/{id}","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"propietarios","lambda":"get-propietarios","name":"stay-propietarios-get-propietarios","s3_key":"lambdas/propietarios/get-propietarios/latest.zip","path":"/propietarios","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"propietarios","lambda":"update-propietario","name":"stay-propietarios-update-propietario","s3_key":"lambdas/propietarios/update-propietario/latest.zip","path":"/propietarios/{id}","method":"PUT","runtime":"nodejs20.x"}
 ,
   {"module":"users","lambda":"delete-user","name":"stay-users-delete-user","s3_key":"lambdas/users/delete-user/latest.zip","path":"/usuarios/{id}","method":"DELETE","runtime":"nodejs20.x"}
 ,
