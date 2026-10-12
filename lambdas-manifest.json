@@ -41,8 +41,6 @@
 ,
   {"module":"propiedad","lambda":"update-propiedad","name":"stay-propiedad-update-propiedad","s3_key":"lambdas/propiedad/update-propiedad/latest.zip","path":"/propiedad/{id_propiedad}","method":"PUT","runtime":"nodejs20.x"}
 ,
-  {"module":"users","lambda":"create-user","name":"stay-users-create-user","s3_key":"lambdas/users/create-user/latest.zip","path":"/usuarios","method":"POST","runtime":"nodejs20.x"}
-,
   {"module":"users","lambda":"delete-user","name":"stay-users-delete-user","s3_key":"lambdas/users/delete-user/latest.zip","path":"/usuarios/{id}","method":"DELETE","runtime":"nodejs20.x"}
 ,
   {"module":"users","lambda":"get-user-by-id","name":"stay-users-get-user-by-id","s3_key":"lambdas/users/get-user-by-id/latest.zip","path":"/usuarios/{id}","method":"GET","runtime":"nodejs20.x"}
