@@ -28,6 +28,23 @@ module.exports = (sequelize) => {
             allowNull: false,
             defaultValue: false,
             field: 'eliminado'
+        },
+        // FEAT-002: promedio DERIVADO (0.00..5.00) y numero de calificaciones
+        // validas del evento. Los recalcula el flujo de calificaciones con
+        // AVG/COUNT tras cada upsert/update/delete. MODELO DUPLICADO POR CARPETA
+        // (patron categorias_store): mantener sincronizado con las demas copias
+        // en lambdas/events/*.
+        calificacion_promedio: {
+            type: DataTypes.DECIMAL(3, 2),
+            allowNull: true,
+            defaultValue: 0,
+            field: 'calificacion_promedio'
+        },
+        total_calificaciones: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+            defaultValue: 0,
+            field: 'total_calificaciones'
         }
     }, {
         tableName: 'evento',

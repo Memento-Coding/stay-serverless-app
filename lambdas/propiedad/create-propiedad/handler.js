@@ -1,5 +1,22 @@
 const { getSequelizeInstance } = require('./db');
 const definePropiedad = require('./Propiedad');
+const { generarEmbedding, vectorLiteral } = require('./bedrock_client');
+
+// UPSERT de la propiedad en la tabla EXISTENTE negocio_vector (compartida con
+// la ingesta de negocios). id = id_propiedad (texto) y categoria = 'propiedad'
+// para distinguir las propiedades del resto de negocios en el mismo espacio
+// vectorial. Solo se vectoriza nombre + descripcion; nit y foto NUNCA entran al
+// embedding (no aportan a la busqueda semantica y el nit es sensible).
+const UPSERT_NEGOCIO_VECTOR = `
+    INSERT INTO negocio_vector (id, nombre, categoria, descripcion, embedding, actualizado_en)
+    VALUES (:id, :nombre, 'propiedad', :descripcion, CAST(:emb AS vector), now())
+    ON CONFLICT (id) DO UPDATE SET
+        nombre         = EXCLUDED.nombre,
+        categoria      = EXCLUDED.categoria,
+        descripcion    = EXCLUDED.descripcion,
+        embedding      = EXCLUDED.embedding,
+        actualizado_en = now()
+`;
 
 exports.handler = async (event) => {
     try {
@@ -34,13 +51,33 @@ exports.handler = async (event) => {
         const sequelize = await getSequelizeInstance();
         const Propiedad = definePropiedad(sequelize);
 
-        const nuevaPropiedad = await Propiedad.create({
-            nombre,
-            descripcion,
-            direccion,
-            nit,
-            foto,
-            id_propietario
+        // Transaccion gestionada: la propiedad y su embedding en negocio_vector
+        // se escriben de forma atomica contra la MISMA base Postgres 'stay'. Si
+        // el embedding (Bedrock) falla, Sequelize hace rollback y la propiedad
+        // no queda registrada a medias.
+        const nuevaPropiedad = await sequelize.transaction(async (t) => {
+            const propiedad = await Propiedad.create({
+                nombre,
+                descripcion,
+                direccion,
+                nit,
+                foto,
+                id_propietario
+            }, { transaction: t });
+
+            const emb = await generarEmbedding(nombre + '. ' + (descripcion || ''));
+
+            await sequelize.query(UPSERT_NEGOCIO_VECTOR, {
+                replacements: {
+                    id: String(propiedad.id_propiedad),
+                    nombre,
+                    descripcion: descripcion || null,
+                    emb: vectorLiteral(emb)
+                },
+                transaction: t
+            });
+
+            return propiedad;
         });
 
         return {

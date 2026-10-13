@@ -44,6 +44,23 @@ module.exports = (sequelize) => {
             type: DataTypes.UUID,
             allowNull: false,
             field: 'id_propietario'
+        },
+        // FEAT-002: promedio DERIVADO (0.00..5.00) y numero de calificaciones
+        // validas de la propiedad. Los recalcula el flujo de calificaciones con
+        // AVG/COUNT tras cada upsert/update/delete. MODELO DUPLICADO POR CARPETA
+        // (patron categorias_store): mantener sincronizado con las demas copias
+        // en lambdas/propiedad/*.
+        calificacion_promedio: {
+            type: DataTypes.DECIMAL(3, 2),
+            allowNull: true,
+            defaultValue: 0,
+            field: 'calificacion_promedio'
+        },
+        total_calificaciones: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+            defaultValue: 0,
+            field: 'total_calificaciones'
         }
     }, {
         tableName: 'propiedad',

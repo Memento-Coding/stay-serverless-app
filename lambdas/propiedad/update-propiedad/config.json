@@ -1,7 +1,7 @@
 {
   "path": "/propiedad/{id_propiedad}",
   "method": "PUT",
-  "timeout": 10,
-  "memory": 128,
+  "timeout": 30,
+  "memory": 256,
   "runtime": "nodejs20.x"
 }

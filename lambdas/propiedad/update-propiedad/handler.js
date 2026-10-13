@@ -1,5 +1,21 @@
 const { getSequelizeInstance } = require('./db');
 const definePropiedad = require('./Propiedad');
+const { generarEmbedding, vectorLiteral } = require('./bedrock_client');
+
+// Mismo UPSERT que en create-propiedad: la fila de negocio_vector usa
+// id = id_propiedad y categoria = 'propiedad'. Solo se regenera el embedding
+// cuando cambian nombre o descripcion (lo unico que se vectoriza); cambios en
+// nit/foto/direccion/id_propietario no tocan el vector.
+const UPSERT_NEGOCIO_VECTOR = `
+    INSERT INTO negocio_vector (id, nombre, categoria, descripcion, embedding, actualizado_en)
+    VALUES (:id, :nombre, 'propiedad', :descripcion, CAST(:emb AS vector), now())
+    ON CONFLICT (id) DO UPDATE SET
+        nombre         = EXCLUDED.nombre,
+        categoria      = EXCLUDED.categoria,
+        descripcion    = EXCLUDED.descripcion,
+        embedding      = EXCLUDED.embedding,
+        actualizado_en = now()
+`;
 
 exports.handler = async (event) => {
     try {
@@ -63,7 +79,33 @@ exports.handler = async (event) => {
             camposActualizar.id_propietario = body.id_propietario;
         }
 
-        await propiedad.update(camposActualizar);
+        // Solo hay que revectorizar si cambia algo de lo que compone el embedding
+        // (nombre o descripcion). Comparamos contra el valor actual de la fila.
+        const cambiaNombre = camposActualizar.nombre !== undefined
+            && camposActualizar.nombre !== propiedad.nombre;
+        const cambiaDescripcion = camposActualizar.descripcion !== undefined
+            && camposActualizar.descripcion !== propiedad.descripcion;
+        const regenerarEmbedding = cambiaNombre || cambiaDescripcion;
+
+        await sequelize.transaction(async (t) => {
+            await propiedad.update(camposActualizar, { transaction: t });
+
+            if (regenerarEmbedding) {
+                const nombreFinal = propiedad.nombre;
+                const descripcionFinal = propiedad.descripcion;
+                const emb = await generarEmbedding(nombreFinal + '. ' + (descripcionFinal || ''));
+
+                await sequelize.query(UPSERT_NEGOCIO_VECTOR, {
+                    replacements: {
+                        id: String(id_propiedad),
+                        nombre: nombreFinal,
+                        descripcion: descripcionFinal || null,
+                        emb: vectorLiteral(emb)
+                    },
+                    transaction: t
+                });
+            }
+        });
 
         return {
             statusCode: 200,

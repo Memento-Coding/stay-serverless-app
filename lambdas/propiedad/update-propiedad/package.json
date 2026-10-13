@@ -4,6 +4,7 @@
   "main": "handler.js",
   "type": "commonjs",
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.0.0",
     "@aws-sdk/client-secrets-manager": "^3.0.0",
     "pg": "^8.11.3",
     "sequelize": "^6.37.3"

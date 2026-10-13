@@ -38,6 +38,21 @@ module.exports = (sequelize) => {
             type: DataTypes.UUID,
             allowNull: false,
             field: 'id_cliente'
+        },
+        // FEAT-002: enlace directo de la calificacion a una propiedad o evento
+        // (una fila usa a lo sumo uno de los dos). Nullable para conservar las
+        // calificaciones historicas que llegaban por las tablas puente.
+        // MODELO DUPLICADO POR CARPETA (patron categorias_store): mantener
+        // sincronizado con las copias en create/update-calificacion.
+        id_propiedad: {
+            type: DataTypes.UUID,
+            allowNull: true,
+            field: 'id_propiedad'
+        },
+        id_evento: {
+            type: DataTypes.UUID,
+            allowNull: true,
+            field: 'id_evento'
         }
     }, {
         tableName: 'calificacion',
