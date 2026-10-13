@@ -29,11 +29,6 @@ module.exports = (sequelize) => {
             allowNull: true,
             field: 'edad'
         },
-        id_rol: {
-            type: DataTypes.UUID,
-            allowNull: false,
-            field: 'id_rol'
-        },
         eliminado: {
             type: DataTypes.BOOLEAN,
             defaultValue: false,

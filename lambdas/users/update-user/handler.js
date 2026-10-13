@@ -22,11 +22,11 @@ exports.handler = async (event) => {
         };
     }
 
-    const { nombre, correo_electronico, contrasena, edad, id_rol } = body;
+    const { nombre, correo_electronico, contrasena, edad } = body;
 
     // Al menos un campo debe enviarse para actualizar
     if (nombre === undefined && correo_electronico === undefined &&
-        contrasena === undefined && edad === undefined && id_rol === undefined) {
+        contrasena === undefined && edad === undefined) {
         return {
             statusCode: 400,
             body: JSON.stringify({ error: 'Se debe proporcionar al menos un campo para actualizar' })
@@ -80,13 +80,6 @@ exports.handler = async (event) => {
         }
     }
 
-    if (id_rol !== undefined && (!id_rol || id_rol.trim?.() === '')) {
-        return {
-            statusCode: 400,
-            body: JSON.stringify({ error: 'El campo id_rol no puede estar vacío' })
-        };
-    }
-
     try {
         const sequelize = await getSequelizeInstance();
         const User = defineUser(sequelize);
@@ -109,7 +102,6 @@ exports.handler = async (event) => {
         if (correo_electronico !== undefined)  user.correo_electronico = correo_electronico.trim();
         if (contrasena !== undefined)          user.contrasena = contrasena;
         if (edad !== undefined)               user.edad = edad ?? null;
-        if (id_rol !== undefined)             user.id_rol = id_rol;
 
         await user.save();
 
@@ -125,14 +117,6 @@ exports.handler = async (event) => {
             return {
                 statusCode: 409,
                 body: JSON.stringify({ error: 'Ya existe un usuario con ese correo electrónico' })
-            };
-        }
-
-        // FK violation (id_rol no existe)
-        if (error.name === 'SequelizeForeignKeyConstraintError') {
-            return {
-                statusCode: 400,
-                body: JSON.stringify({ error: 'El id_rol proporcionado no existe' })
             };
         }
 
