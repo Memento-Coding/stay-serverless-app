@@ -1,5 +1,6 @@
 const { getSequelizeInstance } = require('./db');
 const defineCalificacion = require('./Calificacion');
+const { recalcularPromedioPropiedad, recalcularPromedioEvento } = require('./recalcular');
 
 exports.handler = async (event) => {
     try {
@@ -38,8 +39,20 @@ exports.handler = async (event) => {
             };
         }
 
-        await calificacion.update({
-            eliminado: true
+        // FEAT-002: borrado logico (eliminado = true) + recalculo del promedio
+        // del elemento asociado en la misma transaccion. Como el AVG/COUNT
+        // excluye las filas eliminadas, el promedio baja automaticamente al
+        // dejar de contar esta calificacion.
+        await sequelize.transaction(async (t) => {
+            await calificacion.update({ eliminado: true }, { transaction: t });
+
+            if (calificacion.id_propiedad) {
+                await recalcularPromedioPropiedad(sequelize, calificacion.id_propiedad, t);
+            }
+
+            if (calificacion.id_evento) {
+                await recalcularPromedioEvento(sequelize, calificacion.id_evento, t);
+            }
         });
 
         return {

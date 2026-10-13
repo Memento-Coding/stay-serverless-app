@@ -1,5 +1,6 @@
 const { getSequelizeInstance } = require('./db');
 const defineCalificacion = require('./Calificacion');
+const { recalcularPromedioPropiedad, recalcularPromedioEvento } = require('./recalcular');
 
 exports.handler = async (event) => {
     try {
@@ -64,7 +65,22 @@ exports.handler = async (event) => {
             camposActualizar.id_cliente = body.id_cliente;
         }
 
-        await calificacion.update(camposActualizar);
+        // FEAT-002: la actualizacion del rating y el recalculo del promedio del
+        // elemento asociado (propiedad o evento) ocurren en la misma
+        // transaccion. El AVG ya excluye las filas con eliminado = true, asi que
+        // cambiar las estrellas o marcar/eliminar actualiza el promedio
+        // automaticamente.
+        await sequelize.transaction(async (t) => {
+            await calificacion.update(camposActualizar, { transaction: t });
+
+            if (calificacion.id_propiedad) {
+                await recalcularPromedioPropiedad(sequelize, calificacion.id_propiedad, t);
+            }
+
+            if (calificacion.id_evento) {
+                await recalcularPromedioEvento(sequelize, calificacion.id_evento, t);
+            }
+        });
 
         return {
             statusCode: 200,
