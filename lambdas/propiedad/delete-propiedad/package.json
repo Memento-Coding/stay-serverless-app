@@ -1,5 +1,5 @@
 {
-  "name": "create-propiedad",
+  "name": "delete-propiedad",
   "version": "1.0.0",
   "main": "handler.js",
   "type": "commonjs",
