@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/propietarios/delete-propietario/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/propietarios/delete-propietario/Propietario', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/Propietario', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/propietarios/delete-propietario/db');
-const definePropietario = require('../../lambdas/propietarios/delete-propietario/Propietario');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const definePropietario = require('../../lambdas/_shared/models/Propietario');
 const { handler } = require('../../lambdas/propietarios/delete-propietario/handler');
 
 beforeEach(() => {

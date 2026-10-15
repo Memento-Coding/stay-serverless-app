@@ -1,5 +1,5 @@
-const { getSequelizeInstance } = require('./db');
-const { defineUsuario, defineCliente, definePropietario } = require('./models');
+const { getSequelizeInstance } = require('./_shared/db');
+const { defineUsuario, defineCliente, definePropietario } = require('./_shared/models/authModels');
 
 function resp(statusCode, obj) {
     return { statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) };

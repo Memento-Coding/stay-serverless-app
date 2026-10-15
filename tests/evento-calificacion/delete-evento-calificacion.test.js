@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/evento-calificacion/delete-evento-calificacion/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/evento-calificacion/delete-evento-calificacion/EventoCalificacion', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/EventoCalificacion', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/evento-calificacion/delete-evento-calificacion/db');
-const defineEC = require('../../lambdas/evento-calificacion/delete-evento-calificacion/EventoCalificacion');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const defineEC = require('../../lambdas/_shared/models/EventoCalificacion');
 const { handler } = require('../../lambdas/evento-calificacion/delete-evento-calificacion/handler');
 
 beforeEach(() => {

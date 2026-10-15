@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/events/get-eventos-by-name/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/events/get-eventos-by-name/Evento', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/Evento', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/events/get-eventos-by-name/db');
-const defineEvento = require('../../lambdas/events/get-eventos-by-name/Evento');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const defineEvento = require('../../lambdas/_shared/models/Evento');
 const { handler } = require('../../lambdas/events/get-eventos-by-name/handler');
 
 beforeEach(() => {

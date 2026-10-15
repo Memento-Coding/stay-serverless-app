@@ -30,8 +30,10 @@ phases:
             continue
           fi
           echo "Empaquetando $module/$lambda"
+          cp -R "$CODEBUILD_SRC_DIR/lambdas/_shared/." "$dir/_shared/"
           ( cd "$dir" && npm install --omit=dev --no-audit --no-fund >/dev/null 2>&1 || true
             zip -qr "$CODEBUILD_SRC_DIR/dist/${module}-${lambda}.zip" . )
+          rm -rf "$dir/_shared"
         done
 
   post_build:

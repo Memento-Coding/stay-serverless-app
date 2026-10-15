@@ -1,14 +1,14 @@
 const HANDLER = '../../lambdas/auth/login/handler';
-const DB = '../../lambdas/auth/login/db';
-const MODELS = '../../lambdas/auth/login/models';
+const DB = '../../lambdas/_shared/db';
+const MODELS = '../../lambdas/_shared/models/authModels';
 
 const mockSend = jest.fn();
 jest.mock('@aws-sdk/client-cognito-identity-provider', () => ({
     CognitoIdentityProviderClient: jest.fn(() => ({ send: mockSend })),
     AdminInitiateAuthCommand: jest.fn((p) => ({ __type: 'AdminInitiateAuth', ...p }))
 }));
-jest.mock('../../lambdas/auth/login/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/auth/login/models', () => ({
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/authModels', () => ({
     defineUsuario: jest.fn(),
     defineCliente: jest.fn(),
     definePropietario: jest.fn()

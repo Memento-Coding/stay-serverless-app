@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/clientes/create-cliente/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/clientes/create-cliente/Cliente', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/Cliente', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/clientes/create-cliente/db');
-const defineCliente = require('../../lambdas/clientes/create-cliente/Cliente');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const defineCliente = require('../../lambdas/_shared/models/Cliente');
 const { handler } = require('../../lambdas/clientes/create-cliente/handler');
 
 const errName = (name) => Object.assign(new Error('x'), { name });

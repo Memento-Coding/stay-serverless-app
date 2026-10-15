@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/propietarios/create-propietario/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/propietarios/create-propietario/Propietario', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/Propietario', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/propietarios/create-propietario/db');
-const definePropietario = require('../../lambdas/propietarios/create-propietario/Propietario');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const definePropietario = require('../../lambdas/_shared/models/Propietario');
 const { handler } = require('../../lambdas/propietarios/create-propietario/handler');
 
 const errName = (name) => Object.assign(new Error('x'), { name });

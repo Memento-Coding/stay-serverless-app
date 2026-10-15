@@ -1,6 +1,6 @@
-const { getSequelizeInstance } = require('./db');
-const definePropiedad = require('./Propiedad');
-const { generarEmbedding, vectorLiteral } = require('./bedrock_client');
+const { getSequelizeInstance } = require('./_shared/db');
+const definePropiedad = require('./_shared/models/Propiedad');
+const { generarEmbedding, vectorLiteral } = require('./_shared/bedrock_client');
 
 // UPSERT de la propiedad en la tabla EXISTENTE negocio_vector (compartida con
 // la ingesta de negocios). id = id_propiedad (texto) y categoria = 'propiedad'

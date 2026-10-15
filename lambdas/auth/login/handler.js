@@ -2,8 +2,8 @@ const {
     CognitoIdentityProviderClient,
     AdminInitiateAuthCommand
 } = require('@aws-sdk/client-cognito-identity-provider');
-const { getSequelizeInstance } = require('./db');
-const { defineUsuario, defineCliente, definePropietario } = require('./models');
+const { getSequelizeInstance } = require('./_shared/db');
+const { defineUsuario, defineCliente, definePropietario } = require('./_shared/models/authModels');
 
 const cognito = new CognitoIdentityProviderClient({ region: process.env.AWS_REGION });
 const USER_POOL_ID = process.env.COGNITO_USER_POOL_ID;

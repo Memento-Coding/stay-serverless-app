@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/propiedad/get-propiedades-by-propietario-id/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/propiedad/get-propiedades-by-propietario-id/Propiedad', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/Propiedad', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/propiedad/get-propiedades-by-propietario-id/db');
-const definePropiedad = require('../../lambdas/propiedad/get-propiedades-by-propietario-id/Propiedad');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const definePropiedad = require('../../lambdas/_shared/models/Propiedad');
 const { handler } = require('../../lambdas/propiedad/get-propiedades-by-propietario-id/handler');
 
 beforeEach(() => {

@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/propiedad-calificacion/create-propiedad-calificacion/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/propiedad-calificacion/create-propiedad-calificacion/Calificacion', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/Calificacion', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/propiedad-calificacion/create-propiedad-calificacion/db');
-const defineCalificacion = require('../../lambdas/propiedad-calificacion/create-propiedad-calificacion/Calificacion');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const defineCalificacion = require('../../lambdas/_shared/models/Calificacion');
 const { handler } = require('../../lambdas/propiedad-calificacion/create-propiedad-calificacion/handler');
 
 let query;

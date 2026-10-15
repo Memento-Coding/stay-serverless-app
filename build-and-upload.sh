@@ -39,9 +39,15 @@ while IFS= read -r pkg; do
 
   echo ">> ${module}/${lambda}"
 
+  # Materializar el módulo compartido dentro de la carpeta antes de empaquetar
+  cp -R "${ROOT}/lambdas/_shared/." "${dir}/_shared/"
+
   # Empaquetar
   ( cd "${dir}" && npm install --omit=dev --no-audit --no-fund >/dev/null 2>&1 || true
     zip -qr "${DIST}/${module}-${lambda}.zip" . -x "*.git*" )
+
+  # Limpiar la copia de _shared para no ensuciar el árbol de trabajo
+  rm -rf "${dir}/_shared"
 
   # Subir con el mismo patrón que el buildspec
   key="lambdas/${module}/${lambda}/latest.zip"

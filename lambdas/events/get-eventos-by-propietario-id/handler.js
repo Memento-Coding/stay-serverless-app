@@ -1,5 +1,5 @@
 const { QueryTypes } = require('sequelize');
-const { getSequelizeInstance } = require('./db');
+const { getSequelizeInstance } = require('./_shared/db');
 
 exports.handler = async (event) => {
     const id_propietario =

@@ -7,15 +7,15 @@ jest.mock('@aws-sdk/client-cognito-identity-provider', () => ({
     AdminSetUserPasswordCommand: jest.fn((p) => ({ __type: 'AdminSetUserPassword', ...p })),
     AdminDeleteUserCommand: jest.fn((p) => ({ __type: 'AdminDeleteUser', ...p }))
 }));
-jest.mock('../../lambdas/auth/register/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/auth/register/models', () => ({
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/authModels', () => ({
     defineUsuario: jest.fn(),
     defineCliente: jest.fn(),
     definePropietario: jest.fn()
 }));
 
-const { getSequelizeInstance } = require('../../lambdas/auth/register/db');
-const models = require('../../lambdas/auth/register/models');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const models = require('../../lambdas/_shared/models/authModels');
 
 function load() {
     let handler;

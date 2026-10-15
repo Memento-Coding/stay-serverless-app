@@ -1,5 +1,5 @@
-const { getSequelizeInstance } = require('./db');
-const definePropiedad = require('./Propiedad');
+const { getSequelizeInstance } = require('./_shared/db');
+const definePropiedad = require('./_shared/models/Propiedad');
 const { Op } = require('sequelize');
 
 exports.handler = async (event) => {

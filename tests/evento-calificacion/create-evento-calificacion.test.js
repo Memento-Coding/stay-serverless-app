@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/evento-calificacion/create-evento-calificacion/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/evento-calificacion/create-evento-calificacion/Calificacion', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/Calificacion', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/evento-calificacion/create-evento-calificacion/db');
-const defineCalificacion = require('../../lambdas/evento-calificacion/create-evento-calificacion/Calificacion');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const defineCalificacion = require('../../lambdas/_shared/models/Calificacion');
 const { handler } = require('../../lambdas/evento-calificacion/create-evento-calificacion/handler');
 
 let query;

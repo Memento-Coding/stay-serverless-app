@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/propiedad-evento/create-propiedad-evento/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/propiedad-evento/create-propiedad-evento/PropiedadEvento', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/PropiedadEvento', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/propiedad-evento/create-propiedad-evento/db');
-const definePE = require('../../lambdas/propiedad-evento/create-propiedad-evento/PropiedadEvento');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const definePE = require('../../lambdas/_shared/models/PropiedadEvento');
 const { handler } = require('../../lambdas/propiedad-evento/create-propiedad-evento/handler');
 
 beforeEach(() => {

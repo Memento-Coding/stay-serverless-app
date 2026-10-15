@@ -1,5 +1,5 @@
-const { getSequelizeInstance } = require('./db');
-const defineUser = require('./User');
+const { getSequelizeInstance } = require('./_shared/db');
+const defineUser = require('./_shared/models/User');
 
 exports.handler = async (event) => {
     try {

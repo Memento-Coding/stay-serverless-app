@@ -1,5 +1,5 @@
-const { getSequelizeInstance } = require('./db');
-const definePropiedad = require('./Propiedad');
+const { getSequelizeInstance } = require('./_shared/db');
+const definePropiedad = require('./_shared/models/Propiedad');
 
 // La propiedad se elimina de forma logica (eliminado=true) pero su fila en
 // negocio_vector se BORRA fisicamente: aunque la propiedad siga existiendo en

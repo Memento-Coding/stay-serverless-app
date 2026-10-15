@@ -1,6 +1,6 @@
-const { getSequelizeInstance } = require('./db');
-const { defineUsuario, defineCliente, definePropietario } = require('./models');
-const { verifyIdToken, InvalidTokenError } = require('./verify');
+const { getSequelizeInstance } = require('./_shared/db');
+const { defineUsuario, defineCliente, definePropietario } = require('./_shared/models/authModels');
+const { verifyIdToken, InvalidTokenError } = require('./_shared/verify');
 
 // Env vars requeridas (las inyecta la infra a toda lambda del manifest; AWS_REGION la provee
 // el runtime de Lambda): COGNITO_USER_POOL_ID, COGNITO_CLIENT_ID, AWS_REGION.

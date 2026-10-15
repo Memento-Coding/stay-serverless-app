@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/calificacion/delete-calificacion/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/calificacion/delete-calificacion/Calificacion', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/Calificacion', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/calificacion/delete-calificacion/db');
-const defineCalificacion = require('../../lambdas/calificacion/delete-calificacion/Calificacion');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const defineCalificacion = require('../../lambdas/_shared/models/Calificacion');
 const { handler } = require('../../lambdas/calificacion/delete-calificacion/handler');
 
 let query;

@@ -1,13 +1,13 @@
-jest.mock('../../lambdas/propiedad/create-propiedad/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/propiedad/create-propiedad/Propiedad', () => jest.fn());
-jest.mock('../../lambdas/propiedad/create-propiedad/bedrock_client', () => ({
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/Propiedad', () => jest.fn());
+jest.mock('../../lambdas/_shared/bedrock_client', () => ({
     generarEmbedding: jest.fn(),
     vectorLiteral: jest.fn()
 }));
 
-const { getSequelizeInstance } = require('../../lambdas/propiedad/create-propiedad/db');
-const definePropiedad = require('../../lambdas/propiedad/create-propiedad/Propiedad');
-const { generarEmbedding, vectorLiteral } = require('../../lambdas/propiedad/create-propiedad/bedrock_client');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const definePropiedad = require('../../lambdas/_shared/models/Propiedad');
+const { generarEmbedding, vectorLiteral } = require('../../lambdas/_shared/bedrock_client');
 const { handler } = require('../../lambdas/propiedad/create-propiedad/handler');
 
 const okBody = { nombre: 'Casa', descripcion: 'Linda', direccion: 'Calle 1', id_propietario: 'p1' };

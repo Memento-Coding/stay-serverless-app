@@ -1,14 +1,14 @@
 const HANDLER = '../../lambdas/auth/rol/handler';
 
-jest.mock('../../lambdas/auth/rol/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/auth/rol/models', () => ({
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/authModels', () => ({
     defineUsuario: jest.fn(),
     defineCliente: jest.fn(),
     definePropietario: jest.fn()
 }));
 
-const { getSequelizeInstance } = require('../../lambdas/auth/rol/db');
-const models = require('../../lambdas/auth/rol/models');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const models = require('../../lambdas/_shared/models/authModels');
 
 function load() {
     let handler;

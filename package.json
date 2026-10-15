@@ -32,7 +32,8 @@
     "moduleNameMapper": {
       "^@aws-sdk/client-cognito-identity-provider$": "<rootDir>/node_modules/@aws-sdk/client-cognito-identity-provider",
       "^@aws-sdk/client-secrets-manager$": "<rootDir>/node_modules/@aws-sdk/client-secrets-manager",
-      "^sequelize$": "<rootDir>/node_modules/sequelize"
+      "^sequelize$": "<rootDir>/node_modules/sequelize",
+      "/_shared/(.*)$": "<rootDir>/lambdas/_shared/$1"
     },
     "clearMocks": true
   }

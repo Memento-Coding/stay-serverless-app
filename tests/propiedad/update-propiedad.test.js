@@ -1,13 +1,13 @@
-jest.mock('../../lambdas/propiedad/update-propiedad/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/propiedad/update-propiedad/Propiedad', () => jest.fn());
-jest.mock('../../lambdas/propiedad/update-propiedad/bedrock_client', () => ({
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/Propiedad', () => jest.fn());
+jest.mock('../../lambdas/_shared/bedrock_client', () => ({
     generarEmbedding: jest.fn(),
     vectorLiteral: jest.fn()
 }));
 
-const { getSequelizeInstance } = require('../../lambdas/propiedad/update-propiedad/db');
-const definePropiedad = require('../../lambdas/propiedad/update-propiedad/Propiedad');
-const { generarEmbedding, vectorLiteral } = require('../../lambdas/propiedad/update-propiedad/bedrock_client');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const definePropiedad = require('../../lambdas/_shared/models/Propiedad');
+const { generarEmbedding, vectorLiteral } = require('../../lambdas/_shared/bedrock_client');
 const { handler } = require('../../lambdas/propiedad/update-propiedad/handler');
 
 let query;

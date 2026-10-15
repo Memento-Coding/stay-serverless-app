@@ -1,9 +1,9 @@
 const HANDLER = '../../lambdas/auth/google/handler';
-const DB = '../../lambdas/auth/google/db';
-const MODELS = '../../lambdas/auth/google/models';
-const VERIFY = '../../lambdas/auth/google/verify';
+const DB = '../../lambdas/_shared/db';
+const MODELS = '../../lambdas/_shared/models/authModels';
+const VERIFY = '../../lambdas/_shared/verify';
 
-jest.mock('../../lambdas/auth/google/verify', () => {
+jest.mock('../../lambdas/_shared/verify', () => {
     // Error tipado idéntico al que exporta verify.js (para simular token inválido).
     // Debe definirse dentro del factory por la restricción de variables de jest.mock.
     class InvalidTokenError extends Error {
@@ -14,8 +14,8 @@ jest.mock('../../lambdas/auth/google/verify', () => {
     }
     return { verifyIdToken: jest.fn(), InvalidTokenError };
 });
-jest.mock('../../lambdas/auth/google/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/auth/google/models', () => ({
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/authModels', () => ({
     defineUsuario: jest.fn(),
     defineCliente: jest.fn(),
     definePropietario: jest.fn()

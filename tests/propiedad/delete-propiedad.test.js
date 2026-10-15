@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/propiedad/delete-propiedad/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/propiedad/delete-propiedad/Propiedad', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/Propiedad', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/propiedad/delete-propiedad/db');
-const definePropiedad = require('../../lambdas/propiedad/delete-propiedad/Propiedad');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const definePropiedad = require('../../lambdas/_shared/models/Propiedad');
 const { handler } = require('../../lambdas/propiedad/delete-propiedad/handler');
 
 let query;

@@ -38,3 +38,6 @@ coverage/
 
 # Artefactos de workflows de agentes (planes, reviews, mocks) — no son código del proyecto
 .agents/
+
+# P1 _shared build copy — copia que el build materializa en cada carpeta de lambda
+lambdas/*/*/_shared/

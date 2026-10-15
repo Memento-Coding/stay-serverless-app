@@ -1,6 +1,6 @@
-const { getSequelizeInstance } = require('./db');
-const defineCalificacion = require('./Calificacion');
-const { recalcularPromedioPropiedad, recalcularPromedioEvento } = require('./recalcular');
+const { getSequelizeInstance } = require('./_shared/db');
+const defineCalificacion = require('./_shared/models/Calificacion');
+const { recalcularPromedioPropiedad, recalcularPromedioEvento } = require('./_shared/recalcular');
 
 exports.handler = async (event) => {
     try {

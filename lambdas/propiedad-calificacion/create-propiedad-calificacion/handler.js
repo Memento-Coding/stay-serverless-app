@@ -1,6 +1,6 @@
-const { getSequelizeInstance } = require('./db');
-const defineCalificacion = require('./Calificacion');
-const { recalcularPromedioPropiedad } = require('./recalcular');
+const { getSequelizeInstance } = require('./_shared/db');
+const defineCalificacion = require('./_shared/models/Calificacion');
+const { recalcularPromedioPropiedad } = require('./_shared/recalcular');
 
 // FEAT-002: registrar/actualizar la calificacion de un cliente sobre una
 // propiedad. Antes este endpoint rechazaba (409) si la propiedad ya tenia una

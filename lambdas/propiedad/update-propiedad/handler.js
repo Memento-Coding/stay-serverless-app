@@ -1,6 +1,6 @@
-const { getSequelizeInstance } = require('./db');
-const definePropiedad = require('./Propiedad');
-const { generarEmbedding, vectorLiteral } = require('./bedrock_client');
+const { getSequelizeInstance } = require('./_shared/db');
+const definePropiedad = require('./_shared/models/Propiedad');
+const { generarEmbedding, vectorLiteral } = require('./_shared/bedrock_client');
 
 // Mismo UPSERT que en create-propiedad: la fila de negocio_vector usa
 // id = id_propiedad y categoria = 'propiedad'. Solo se regenera el embedding

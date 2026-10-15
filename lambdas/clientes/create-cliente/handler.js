@@ -1,5 +1,5 @@
-const { getSequelizeInstance } = require('./db');
-const defineCliente = require('./Cliente');
+const { getSequelizeInstance } = require('./_shared/db');
+const defineCliente = require('./_shared/models/Cliente');
 
 exports.handler = async (event) => {
     let body;

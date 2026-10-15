@@ -1,11 +1,10 @@
-jest.mock('../../lambdas/evento-calificacion/get-evento-calificacion/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/evento-calificacion/get-evento-calificacion/EventoCalificacion', () => jest.fn());
-// ./Calificacion no existe como archivo en esta carpeta: se virtualiza el módulo.
-jest.mock('../../lambdas/evento-calificacion/get-evento-calificacion/Calificacion', () => jest.fn(), { virtual: true });
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/EventoCalificacion', () => jest.fn());
+jest.mock('../../lambdas/_shared/models/Calificacion', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/evento-calificacion/get-evento-calificacion/db');
-const defineEC = require('../../lambdas/evento-calificacion/get-evento-calificacion/EventoCalificacion');
-const defineCalificacion = require('../../lambdas/evento-calificacion/get-evento-calificacion/Calificacion');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const defineEC = require('../../lambdas/_shared/models/EventoCalificacion');
+const defineCalificacion = require('../../lambdas/_shared/models/Calificacion');
 const { handler } = require('../../lambdas/evento-calificacion/get-evento-calificacion/handler');
 
 beforeEach(() => {

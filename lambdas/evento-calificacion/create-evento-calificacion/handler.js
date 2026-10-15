@@ -1,6 +1,6 @@
-const { getSequelizeInstance } = require('./db');
-const defineCalificacion = require('./Calificacion');
-const { recalcularPromedioEvento } = require('./recalcular');
+const { getSequelizeInstance } = require('./_shared/db');
+const defineCalificacion = require('./_shared/models/Calificacion');
+const { recalcularPromedioEvento } = require('./_shared/recalcular');
 
 // FEAT-002: registrar/actualizar la calificacion de un cliente sobre un evento.
 // Mismo patron que create-propiedad-calificacion: UPSERT por

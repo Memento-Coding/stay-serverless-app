@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/users/update-user/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/users/update-user/User', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/User', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/users/update-user/db');
-const defineUser = require('../../lambdas/users/update-user/User');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const defineUser = require('../../lambdas/_shared/models/User');
 const { handler } = require('../../lambdas/users/update-user/handler');
 
 const errName = (name) => Object.assign(new Error('x'), { name });

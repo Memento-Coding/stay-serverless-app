@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/clientes/delete-cliente/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/clientes/delete-cliente/Cliente', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/Cliente', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/clientes/delete-cliente/db');
-const defineCliente = require('../../lambdas/clientes/delete-cliente/Cliente');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const defineCliente = require('../../lambdas/_shared/models/Cliente');
 const { handler } = require('../../lambdas/clientes/delete-cliente/handler');
 
 beforeEach(() => {

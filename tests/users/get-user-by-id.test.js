@@ -1,8 +1,8 @@
-jest.mock('../../lambdas/users/get-user-by-id/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/users/get-user-by-id/User', () => jest.fn());
+jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+jest.mock('../../lambdas/_shared/models/User', () => jest.fn());
 
-const { getSequelizeInstance } = require('../../lambdas/users/get-user-by-id/db');
-const defineUser = require('../../lambdas/users/get-user-by-id/User');
+const { getSequelizeInstance } = require('../../lambdas/_shared/db');
+const defineUser = require('../../lambdas/_shared/models/User');
 const { handler } = require('../../lambdas/users/get-user-by-id/handler');
 
 beforeEach(() => {
