@@ -27,6 +27,10 @@
 ,
   {"module":"clientes","lambda":"update-cliente","name":"stay-clientes-update-cliente","s3_key":"lambdas/clientes/update-cliente/latest.zip","path":"/clientes/{id}","method":"PUT","runtime":"nodejs20.x"}
 ,
+  {"module":"cliente-propiedad","lambda":"create-cliente-propiedad","name":"stay-cliente-propiedad-create-cliente-propiedad","s3_key":"lambdas/cliente-propiedad/create-cliente-propiedad/latest.zip","path":"/cliente-propiedad","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"cliente-propiedad","lambda":"delete-cliente-propiedad","name":"stay-cliente-propiedad-delete-cliente-propiedad","s3_key":"lambdas/cliente-propiedad/delete-cliente-propiedad/latest.zip","path":"/cliente-propiedad/{id_usuario}/{id_propiedad}","method":"DELETE","runtime":"nodejs20.x"}
+,
   {"module":"evento-calificacion","lambda":"create-evento-calificacion","name":"stay-evento-calificacion-create-evento-calificacion","s3_key":"lambdas/evento-calificacion/create-evento-calificacion/latest.zip","path":"/evento-calificacion","method":"POST","runtime":"nodejs20.x"}
 ,
   {"module":"evento-calificacion","lambda":"delete-evento-calificacion","name":"stay-evento-calificacion-delete-evento-calificacion","s3_key":"lambdas/evento-calificacion/delete-evento-calificacion/latest.zip","path":"/evento-calificacion/{id_evento}","method":"DELETE","runtime":"nodejs20.x"}
@@ -49,11 +53,22 @@
 ,
   {"module":"example","lambda":"hello-world","name":"stay-example-hello-world","s3_key":"lambdas/example/hello-world/latest.zip","path":"/hello","method":"GET","runtime":"nodejs20.x"}
 ,
-  {"module":"propiedad-calificacion","lambda":"create-propiedad-calificacion","name":"stay-propiedad-calificacion-create-propiedad-calificacion","s3_key":"lambdas/propiedad-calificacion/create-propiedad-calificacion/latest.zip","path":"/propiedad-calificacion","method":"POST","runtime":"nodejs20.x"}
+  {"module":"propiedad-calificacion","lambda":"create-propiedad-calificacion","name":"stay-propiedad-calificacion-create-propiedad-calificacion","s3_key":"lambdas/propiedad-calificacion/create-propiedad-calificacion/latest.zip","path":"/propiedad-calificacion","method":"POST","runtime":"nodejs20.x"},
+  {"module":"propiedad-calificacion","lambda":"delete-propiedad-calificacion","name":"stay-propiedad-calificacion-delete-propiedad-calificacion","s3_key":"lambdas/propiedad-calificacion/delete-propiedad-calificacion/latest.zip","path":"/propiedad-calificacion/{id_propiedad}/{id_calificacion}","method":"DELETE","runtime":"nodejs20.x"}
 ,
   {"module":"propiedad-evento","lambda":"create-propiedad-evento","name":"stay-propiedad-evento-create-propiedad-evento","s3_key":"lambdas/propiedad-evento/create-propiedad-evento/latest.zip","path":"/propiedad-evento","method":"POST","runtime":"nodejs20.x"}
 ,
+  {"module":"propiedad-evento","lambda":"delete-propiedad-evento","name":"stay-propiedad-evento-delete-propiedad-evento","s3_key":"lambdas/propiedad-evento/delete-propiedad-evento/latest.zip","path":"/propiedad-evento/{id_propiedad}/{id_evento}","method":"DELETE","runtime":"nodejs20.x"}
+,
   {"module":"propiedad","lambda":"create-propiedad","name":"stay-propiedad-create-propiedad","s3_key":"lambdas/propiedad/create-propiedad/latest.zip","path":"/propiedad","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"preferencias","lambda":"create-preferencia","name":"stay-preferencias-create-preferencia","s3_key":"lambdas/preferencias/create-preferencia/latest.zip","path":"/preferencias","method":"POST","runtime":"nodejs20.x"}
+,
+  {"module":"preferencias","lambda":"delete-preferencia","name":"stay-preferencias-delete-preferencia","s3_key":"lambdas/preferencias/delete-preferencia/latest.zip","path":"/preferencias/{id_preferencia}","method":"DELETE","runtime":"nodejs20.x"}
+,
+  {"module":"preferencias","lambda":"get-preferencia-by-user-id","name":"stay-preferencias-get-preferencia-by-user-id","s3_key":"lambdas/preferencias/get-preferencia-by-user-id/latest.zip","path":"/preferencias/cliente/{id_cliente}","method":"GET","runtime":"nodejs20.x"}
+,
+  {"module":"preferencias","lambda":"update-preferencia","name":"stay-preferencias-update-preferencia","s3_key":"lambdas/preferencias/update-preferencia/latest.zip","path":"/preferencias/{id_preferencia}","method":"PUT","runtime":"nodejs20.x"}
 ,
   {"module":"propiedad","lambda":"delete-propiedad","name":"stay-propiedad-delete-propiedad","s3_key":"lambdas/propiedad/delete-propiedad/latest.zip","path":"/propiedad/{id_propiedad}","method":"DELETE","runtime":"nodejs20.x"}
 ,

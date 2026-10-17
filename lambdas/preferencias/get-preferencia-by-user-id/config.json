@@ -1,0 +1,7 @@
+{
+  "path": "/preferencias/{id_cliente}",
+  "method": "GET",
+  "timeout": 30,
+  "memory": 256,
+  "runtime": "nodejs20.x"
+}

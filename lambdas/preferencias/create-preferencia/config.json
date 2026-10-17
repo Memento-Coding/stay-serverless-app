@@ -1,0 +1,7 @@
+{
+  "path": "/preferencias",
+  "method": "POST",
+  "timeout": 30,
+  "memory": 256,
+  "runtime": "nodejs20.x"
+}

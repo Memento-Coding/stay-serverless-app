@@ -1,0 +1,7 @@
+{
+  "path": "/preferencias/{id_preferencia}",
+  "method": "DELETE",
+  "timeout": 30,
+  "memory": 256,
+  "runtime": "nodejs20.x"
+}

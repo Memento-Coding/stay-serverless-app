@@ -1,0 +1,7 @@
+{
+  "path": "/propiedad-calificacion/{id_propiedad}/{id_calificacion}",
+  "method": "DELETE",
+  "timeout": 10,
+  "memory": 128,
+  "runtime": "nodejs20.x"
+}

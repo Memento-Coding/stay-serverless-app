@@ -1,0 +1,7 @@
+{
+  "path": "/cliente-propiedad/{id_usuario}/{id_propiedad}",
+  "method": "DELETE",
+  "timeout": 10,
+  "memory": 128,
+  "runtime": "nodejs20.x"
+}
