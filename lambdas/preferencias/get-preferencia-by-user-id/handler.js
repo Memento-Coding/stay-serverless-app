@@ -3,6 +3,7 @@ const definePreferencias = require('../../_shared/models/Preferencias');
 
 exports.handler = async (event) => {
     const id_cliente =
+        event.pathParameters?.id ||
         event.pathParameters?.id_cliente ||
         event.queryStringParameters?.id_cliente;
 

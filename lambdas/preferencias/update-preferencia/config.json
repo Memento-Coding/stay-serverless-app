@@ -1,5 +1,5 @@
 {
-  "path": "/preferencias/{id_preferencia}",
+  "path": "/preferencias/{id}",
   "method": "PUT",
   "timeout": 30,
   "memory": 256,

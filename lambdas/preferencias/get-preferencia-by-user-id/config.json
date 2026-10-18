@@ -1,5 +1,5 @@
 {
-  "path": "/preferencias/{id_cliente}",
+  "path": "/preferencias/{id}",
   "method": "GET",
   "timeout": 30,
   "memory": 256,
