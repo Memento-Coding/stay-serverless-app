@@ -29,6 +29,11 @@ module.exports = (sequelize) => {
             allowNull: true,
             field: 'edad'
         },
+        foto_perfil: {
+            type: DataTypes.STRING(500),
+            allowNull: true,
+            field: 'foto_perfil'
+        },
         eliminado: {
             type: DataTypes.BOOLEAN,
             defaultValue: false,

@@ -4,6 +4,7 @@ const {
 } = require('@aws-sdk/client-cognito-identity-provider');
 const { getSequelizeInstance } = require('./_shared/db');
 const { defineUsuario, defineCliente, definePropietario } = require('./_shared/models/authModels');
+const { signAvatarGetUrl } = require('./_shared/s3');
 
 const cognito = new CognitoIdentityProviderClient({ region: process.env.AWS_REGION });
 const USER_POOL_ID = process.env.COGNITO_USER_POOL_ID;
@@ -76,7 +77,9 @@ exports.handler = async (event) => {
                 id_usuario: usuario.id_usuario,
                 nombre: usuario.nombre,
                 correo_electronico: usuario.correo_electronico,
-                rol
+                rol,
+                // URL lista para pintar (firmada si es key de S3, directa si Google).
+                foto_perfil: await signAvatarGetUrl(usuario.foto_perfil)
             };
         }
     } catch (e) {

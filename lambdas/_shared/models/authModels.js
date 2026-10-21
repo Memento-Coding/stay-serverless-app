@@ -35,6 +35,11 @@ function defineUsuario(sequelize) {
             allowNull: true,
             field: 'cognito_sub'
         },
+        foto_perfil: {
+            type: DataTypes.STRING(500),
+            allowNull: true,
+            field: 'foto_perfil'
+        },
         eliminado: {
             type: DataTypes.BOOLEAN,
             defaultValue: false,

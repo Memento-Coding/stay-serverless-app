@@ -6,6 +6,7 @@ const {
 } = require('@aws-sdk/client-cognito-identity-provider');
 const { getSequelizeInstance } = require('./_shared/db');
 const { defineUsuario } = require('./_shared/models/authModels');
+const { signAvatarGetUrl } = require('./_shared/s3');
 
 const cognito = new CognitoIdentityProviderClient({ region: process.env.AWS_REGION });
 const USER_POOL_ID = process.env.COGNITO_USER_POOL_ID;
@@ -22,7 +23,7 @@ exports.handler = async (event) => {
         return resp(400, { error: 'El cuerpo de la petición no es JSON válido' });
     }
 
-    const { nombre, correo_electronico, contrasena, edad } = body;
+    const { nombre, correo_electronico, contrasena, edad, foto_perfil } = body;
 
     // --- Validaciones ---
     if (!nombre || nombre.trim() === '') return resp(400, { error: 'El campo nombre es requerido' });
@@ -36,6 +37,9 @@ exports.handler = async (event) => {
     }
     if (edad !== undefined && edad !== null && (!Number.isInteger(edad) || edad < 0)) {
         return resp(400, { error: 'La edad debe ser un número entero mayor o igual a 0' });
+    }
+    if (foto_perfil !== undefined && foto_perfil !== null && String(foto_perfil).length > 500) {
+        return resp(400, { error: 'La foto_perfil no puede superar los 500 caracteres' });
     }
 
     const correo = correo_electronico.trim().toLowerCase();
@@ -94,7 +98,8 @@ exports.handler = async (event) => {
             correo_electronico: correo,
             contrasena: 'COGNITO', // la contraseña real la gestiona Cognito
             edad: edad ?? null,
-            cognito_sub: cognitoSub
+            cognito_sub: cognitoSub,
+            foto_perfil: foto_perfil ?? null
         }, { transaction: t });
 
         await t.commit();
@@ -103,7 +108,8 @@ exports.handler = async (event) => {
             id_usuario: nuevo.id_usuario,
             nombre: nuevo.nombre,
             correo_electronico: nuevo.correo_electronico,
-            cognito_sub: cognitoSub
+            cognito_sub: cognitoSub,
+            foto_perfil: await signAvatarGetUrl(nuevo.foto_perfil)
         });
     } catch (error) {
         await t.rollback();

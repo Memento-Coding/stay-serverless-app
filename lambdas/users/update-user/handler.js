@@ -1,5 +1,6 @@
 const { getSequelizeInstance } = require('./_shared/db');
 const defineUser = require('./_shared/models/User');
+const { signAvatarGetUrl } = require('./_shared/s3');
 
 exports.handler = async (event) => {
     const id = (event.pathParameters || {}).id
@@ -22,11 +23,11 @@ exports.handler = async (event) => {
         };
     }
 
-    const { nombre, correo_electronico, contrasena, edad } = body;
+    const { nombre, correo_electronico, contrasena, edad, foto_perfil } = body;
 
     // Al menos un campo debe enviarse para actualizar
     if (nombre === undefined && correo_electronico === undefined &&
-        contrasena === undefined && edad === undefined) {
+        contrasena === undefined && edad === undefined && foto_perfil === undefined) {
         return {
             statusCode: 400,
             body: JSON.stringify({ error: 'Se debe proporcionar al menos un campo para actualizar' })
@@ -80,6 +81,23 @@ exports.handler = async (event) => {
         }
     }
 
+    // foto_perfil: string (key de S3 o URL) para establecer/actualizar, o
+    // null para eliminar la foto (el avatar vuelve a las iniciales).
+    if (foto_perfil !== undefined && foto_perfil !== null) {
+        if (typeof foto_perfil !== 'string' || foto_perfil.trim() === '') {
+            return {
+                statusCode: 400,
+                body: JSON.stringify({ error: 'foto_perfil debe ser un string no vacío o null' })
+            };
+        }
+        if (foto_perfil.length > 500) {
+            return {
+                statusCode: 400,
+                body: JSON.stringify({ error: 'foto_perfil no puede superar los 500 caracteres' })
+            };
+        }
+    }
+
     try {
         const sequelize = await getSequelizeInstance();
         const User = defineUser(sequelize);
@@ -102,12 +120,18 @@ exports.handler = async (event) => {
         if (correo_electronico !== undefined)  user.correo_electronico = correo_electronico.trim();
         if (contrasena !== undefined)          user.contrasena = contrasena;
         if (edad !== undefined)               user.edad = edad ?? null;
+        if (foto_perfil !== undefined)        user.foto_perfil = foto_perfil ? foto_perfil.trim() : null;
 
         await user.save();
 
+        // Devolvemos el usuario con foto_perfil ya resuelta a una URL lista
+        // para pintar (firmada si es key de S3, directa si es URL de Google).
+        const plain = user.toJSON();
+        plain.foto_perfil = await signAvatarGetUrl(user.foto_perfil);
+
         return {
             statusCode: 200,
-            body: JSON.stringify(user)
+            body: JSON.stringify(plain)
         };
     } catch (error) {
         console.error('Error al actualizar el usuario:', error);

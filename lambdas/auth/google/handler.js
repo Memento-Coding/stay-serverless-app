@@ -1,6 +1,7 @@
 const { getSequelizeInstance } = require('./_shared/db');
 const { defineUsuario, defineCliente, definePropietario } = require('./_shared/models/authModels');
 const { verifyIdToken, InvalidTokenError } = require('./_shared/verify');
+const { signAvatarGetUrl } = require('./_shared/s3');
 
 // Env vars requeridas (las inyecta la infra a toda lambda del manifest; AWS_REGION la provee
 // el runtime de Lambda): COGNITO_USER_POOL_ID, COGNITO_CLIENT_ID, AWS_REGION.
@@ -44,6 +45,12 @@ exports.handler = async (event) => {
     const sub = claims.sub;
     const correo = (claims.email || '').trim().toLowerCase();
     const nombre = claims.name || correo;
+    // Foto pública de Google (claim `picture`), si el User Pool la mapea.
+    // Se guarda tal cual en foto_perfil (URL directa, no se firma). Truncada
+    // a 500 chars por la restricción de la columna.
+    const picture = (typeof claims.picture === 'string' && claims.picture.trim() !== '')
+        ? claims.picture.trim().slice(0, 500)
+        : null;
 
     // --- 2. Resolver el perfil en RDS ---
     let sequelize;
@@ -91,7 +98,9 @@ exports.handler = async (event) => {
                     id_usuario: usuario.id_usuario,
                     nombre: usuario.nombre,
                     correo_electronico: usuario.correo_electronico,
-                    rol
+                    rol,
+                    // No se sobrescribe la foto existente; solo se devuelve resuelta.
+                    foto_perfil: await signAvatarGetUrl(usuario.foto_perfil)
                 }
             });
         }
@@ -105,7 +114,9 @@ exports.handler = async (event) => {
                 correo_electronico: correo,
                 contrasena: 'COGNITO', // la contraseña real la gestiona Cognito
                 edad: null,
-                cognito_sub: sub
+                cognito_sub: sub,
+                // Al alta con Google aprovechamos su foto pública como avatar inicial.
+                foto_perfil: picture
             }, { transaction: t });
 
             await t.commit();
@@ -118,7 +129,8 @@ exports.handler = async (event) => {
                     id_usuario: nuevo.id_usuario,
                     nombre: nuevo.nombre,
                     correo_electronico: nuevo.correo_electronico,
-                    rol: null
+                    rol: null,
+                    foto_perfil: await signAvatarGetUrl(nuevo.foto_perfil)
                 }
             });
         } catch (error) {
