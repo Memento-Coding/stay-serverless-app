@@ -1,6 +1,7 @@
 const { DataTypes } = require('sequelize');
 
 module.exports = (sequelize) => {
+    if (sequelize.models?.Propiedad) return sequelize.models.Propiedad;
     return sequelize.define('Propiedad', {
         id_propiedad: {
             type: DataTypes.UUID,
@@ -17,6 +18,11 @@ module.exports = (sequelize) => {
             type: DataTypes.TEXT,
             allowNull: true,
             field: 'descripcion'
+        },
+        categoria: {
+            type: DataTypes.STRING(50),
+            allowNull: true,
+            field: 'categoria'
         },
         direccion: {
             type: DataTypes.STRING(255),

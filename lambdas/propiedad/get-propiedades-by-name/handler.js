@@ -3,10 +3,11 @@ const definePropiedad = require('./_shared/models/Propiedad');
 const { Op } = require('sequelize');
 
 exports.handler = async (event) => {
-    const nombre = (event.pathParameters || {}).nombre
-        || (event.queryStringParameters || {}).nombre;
+    const pathNombre = (event.pathParameters || {}).nombre;
+    const queryNombre = (event.queryStringParameters || {}).nombre;
+    const nombreParametro = pathNombre || queryNombre;
 
-    if (!nombre) {
+    if (!nombreParametro) {
         return {
             statusCode: 400,
             body: JSON.stringify({ error: 'El parámetro nombre es requerido' })
@@ -14,6 +15,11 @@ exports.handler = async (event) => {
     }
 
     try {
+        const nombre = decodeURIComponent(
+            queryNombre && !pathNombre
+                ? String(nombreParametro).replace(/\+/g, ' ')
+                : String(nombreParametro)
+        );
 
         const sequelize = await getSequelizeInstance();
         const Propiedad = definePropiedad(sequelize);

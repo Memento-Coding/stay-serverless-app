@@ -1,6 +1,7 @@
 const { DataTypes } = require('sequelize');
 
 module.exports = (sequelize) => {
+    if (sequelize.models?.PropiedadCalificacion) return sequelize.models.PropiedadCalificacion;
     return sequelize.define('PropiedadCalificacion', {
         id_propiedad: {
             type: DataTypes.UUID,

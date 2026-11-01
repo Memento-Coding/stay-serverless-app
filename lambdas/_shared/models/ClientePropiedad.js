@@ -1,6 +1,7 @@
 const { DataTypes } = require('sequelize');
 
 module.exports = (sequelize) => {
+    if (sequelize.models?.ClientePropiedad) return sequelize.models.ClientePropiedad;
     return sequelize.define('ClientePropiedad', {
         id_usuario: {
             type: DataTypes.UUID,
@@ -15,7 +16,7 @@ module.exports = (sequelize) => {
         id_propiedad: {
             type: DataTypes.UUID,
             allowNull: false,
-            unique: true,
+            primaryKey: true,
             field: 'id_propiedad',
             references: {
                 model: 'propiedad',

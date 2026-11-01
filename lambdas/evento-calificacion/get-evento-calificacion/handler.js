@@ -1,5 +1,4 @@
 const { getSequelizeInstance } = require('./_shared/db');
-const defineEventoCalificacion = require('./_shared/models/EventoCalificacion');
 const defineCalificacion = require('./_shared/models/Calificacion');
 
 exports.handler = async (event) => {
@@ -17,14 +16,16 @@ exports.handler = async (event) => {
 
         const sequelize = await getSequelizeInstance();
 
-        const EventoCalificacion = defineEventoCalificacion(sequelize);
         const Calificacion = defineCalificacion(sequelize);
 
-        const relacion = await EventoCalificacion.findOne({
-            where: { id_evento }
+        const calificaciones = await Calificacion.findAll({
+            where: {
+                id_evento,
+                eliminado: false
+            }
         });
 
-        if (!relacion) {
+        if (calificaciones.length === 0) {
             return {
                 statusCode: 404,
                 body: JSON.stringify({
@@ -33,27 +34,11 @@ exports.handler = async (event) => {
             };
         }
 
-        const calificacion = await Calificacion.findOne({
-            where: {
-                id_calificacion: relacion.id_calificacion,
-                eliminado: false
-            }
-        });
-
-        if (!calificacion) {
-            return {
-                statusCode: 404,
-                body: JSON.stringify({
-                    error: 'Calificación no encontrada o eliminada'
-                })
-            };
-        }
-
         return {
             statusCode: 200,
             body: JSON.stringify({
                 id_evento,
-                calificacion
+                calificaciones
             })
         };
 

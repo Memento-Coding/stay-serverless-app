@@ -1,6 +1,7 @@
 const { DataTypes } = require('sequelize');
 
 module.exports = (sequelize) => {
+    if (sequelize.models?.Propietario) return sequelize.models.Propietario;
     return sequelize.define('Propietario', {
         id_usuario: {
             type: DataTypes.UUID,

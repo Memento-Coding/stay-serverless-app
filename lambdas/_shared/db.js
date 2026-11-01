@@ -3,6 +3,7 @@ const {
     SecretsManagerClient,
     GetSecretValueCommand
 } = require('@aws-sdk/client-secrets-manager');
+const { initializeModels } = require('./models');
 
 let sequelizeInstance = null;
 
@@ -79,6 +80,7 @@ async function getSequelizeInstance() {
 
         // Autenticar la conexión para asegurar que es exitosa
         await sequelizeInstance.authenticate();
+        initializeModels(sequelizeInstance);
         console.log('Sequelize connected successfully');
 
         return sequelizeInstance;

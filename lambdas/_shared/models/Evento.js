@@ -1,6 +1,7 @@
 const { DataTypes } = require('sequelize');
 
 module.exports = (sequelize) => {
+    if (sequelize.models?.Evento) return sequelize.models.Evento;
     return sequelize.define('Evento', {
         id_evento: {
             type: DataTypes.UUID,
@@ -15,12 +16,12 @@ module.exports = (sequelize) => {
         },
         fecha_hora_inicio: {
             type: DataTypes.DATE,
-            allowNull: true,
+            allowNull: false,
             field: 'fecha_hora_inicio'
         },
         fecha_hora_fin: {
             type: DataTypes.DATE,
-            allowNull: true,
+            allowNull: false,
             field: 'fecha_hora_fin'
         },
         eliminado: {

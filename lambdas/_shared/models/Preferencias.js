@@ -8,6 +8,7 @@ const { DataTypes, Sequelize } = require('sequelize');
  *   id_cliente     uuid NOT NULL FK -> cliente(id_usuario)
  */
 module.exports = (sequelize) => {
+    if (sequelize.models?.Preferencias) return sequelize.models.Preferencias;
     return sequelize.define('Preferencias', {
         id_preferencia: {
             type: DataTypes.UUID,

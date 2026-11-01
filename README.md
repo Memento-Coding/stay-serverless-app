@@ -18,6 +18,12 @@ Tablero completo: **https://sonarcloud.io/project/overview?id=Memento-Coding_sta
 
 Cada Lambda vive en `lambdas/<módulo>/<función>/` con su `handler.js` y `config.json` (ruta y método HTTP). Los modelos Sequelize y utilidades compartidas están centralizados en `lambdas/_shared/` y el empaquetado los copia dentro de cada artefacto.
 
+Las relaciones se inicializan en `lambdas/_shared/models/index.js` al abrir la
+conexión. `Cliente`-`Propiedad` y `Propiedad`-`Evento` son relaciones
+muchos-a-muchos y usan sus tablas puente con claves primarias compuestas.
+Después de aplicar cambios de esquema, ejecutar también las migraciones en
+`migrations/` en orden.
+
 ## Pruebas y cobertura
 
 ```bash
