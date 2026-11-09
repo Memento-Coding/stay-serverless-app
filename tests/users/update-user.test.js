@@ -44,7 +44,7 @@ test('404 si no existe', async () => {
 
 test('200 actualiza todos los campos', async () => {
     const save = jest.fn().mockResolvedValue();
-    defineUser.mockReturnValue({ findOne: jest.fn().mockResolvedValue({ save }) });
+    defineUser.mockReturnValue({ findOne: jest.fn().mockResolvedValue({ save, foto_perfil: null, toJSON: () => ({ id_usuario: 'u1', foto_perfil: null }) }) });
     const res = await handler({
         pathParameters: { id: 'u1' },
         body: JSON.stringify({ nombre: 'Ana', correo_electronico: 'a@b.com', contrasena: 'secret', edad: 20, id_rol: 'r1' })
