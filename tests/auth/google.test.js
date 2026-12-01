@@ -147,6 +147,48 @@ test('LOGIN usuario hallado por correo sin cognito_sub => enlaza sub sin cambiar
     expect(save).toHaveBeenCalled();
 });
 
+function loginExistente(existente) {
+    getSequelizeInstance.mockResolvedValue({ transaction: jest.fn() });
+    models.defineUsuario.mockReturnValue({ findOne: jest.fn().mockResolvedValue(existente), create: jest.fn() });
+    models.definePropietario.mockReturnValue({ findByPk: jest.fn().mockResolvedValue(null) });
+    models.defineCliente.mockReturnValue({ findByPk: jest.fn().mockResolvedValue({ id_usuario: 'u1' }) });
+}
+
+const FOTO_96 = 'https://lh3.googleusercontent.com/a/abc=s96-c';
+const FOTO_256 = 'https://lh3.googleusercontent.com/a/abc=s256-c';
+
+test('LOGIN usuario sin foto => guarda la foto de Google a 256px', async () => {
+    verifyIdToken.mockResolvedValue(claimsOk({ picture: FOTO_96 }));
+    const existente = { id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'ana@b.com', cognito_sub: 's1', foto_perfil: null, save: jest.fn().mockResolvedValue() };
+    loginExistente(existente);
+
+    const res = await load()({ body: JSON.stringify({ idToken: 'tok' }) });
+    expect(res.statusCode).toBe(200);
+    expect(existente.save).toHaveBeenCalled();
+    expect(existente.foto_perfil).toBe(FOTO_256);
+    expect(JSON.parse(res.body).usuario.foto_perfil).toBe(FOTO_256);
+});
+
+test('LOGIN con foto de Google antigua => la actualiza', async () => {
+    verifyIdToken.mockResolvedValue(claimsOk({ picture: FOTO_96 }));
+    const existente = { id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'ana@b.com', cognito_sub: 's1', foto_perfil: 'https://lh3.googleusercontent.com/a/vieja=s96-c', save: jest.fn().mockResolvedValue() };
+    loginExistente(existente);
+
+    await load()({ body: JSON.stringify({ idToken: 'tok' }) });
+    expect(existente.foto_perfil).toBe(FOTO_256);
+    expect(existente.save).toHaveBeenCalled();
+});
+
+test('LOGIN con avatar subido a S3 => no lo sobrescribe', async () => {
+    verifyIdToken.mockResolvedValue(claimsOk({ picture: FOTO_96 }));
+    const existente = { id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'ana@b.com', cognito_sub: 's1', foto_perfil: 'avatars/s1/foto.jpg', save: jest.fn() };
+    loginExistente(existente);
+
+    await load()({ body: JSON.stringify({ idToken: 'tok' }) });
+    expect(existente.foto_perfil).toBe('avatars/s1/foto.jpg');
+    expect(existente.save).not.toHaveBeenCalled();
+});
+
 test('500 si la BD está caída', async () => {
     verifyIdToken.mockResolvedValue(claimsOk());
     getSequelizeInstance.mockRejectedValue(new Error('db down'));
