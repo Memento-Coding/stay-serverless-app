@@ -10,7 +10,7 @@ exports.handler = async (event) => {
             body = event;
         }
 
-        const { nombre, fecha_hora_inicio, fecha_hora_fin } = body;
+        const { nombre, fecha_hora_inicio, fecha_hora_fin, foto } = body;
 
         const sequelize = await getSequelizeInstance();
         const Evento = defineEvento(sequelize);
@@ -18,7 +18,8 @@ exports.handler = async (event) => {
         const newEvento = await Evento.create({
             nombre,
             fecha_hora_inicio,
-            fecha_hora_fin
+            fecha_hora_fin,
+            foto: foto ?? null
         });
 
         return {

@@ -20,7 +20,7 @@ exports.handler = async (event) => {
             body = event;
         }
 
-        const { nombre, fecha_hora_inicio, fecha_hora_fin } = body;
+        const { nombre, fecha_hora_inicio, fecha_hora_fin, foto } = body;
 
         const sequelize = await getSequelizeInstance();
         const Evento = defineEvento(sequelize);
@@ -41,6 +41,7 @@ exports.handler = async (event) => {
         if (nombre !== undefined) evento.nombre = nombre;
         if (fecha_hora_inicio !== undefined) evento.fecha_hora_inicio = fecha_hora_inicio;
         if (fecha_hora_fin !== undefined) evento.fecha_hora_fin = fecha_hora_fin;
+        if (foto !== undefined) evento.foto = foto;
 
         await evento.save();
 
