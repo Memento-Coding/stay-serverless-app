@@ -35,3 +35,12 @@ test('500 en error (JSON inválido cae en catch)', async () => {
     defineEvento.mockReturnValue({ findOne: jest.fn() });
     expect((await handler({ pathParameters: { id: 'e1' }, body: '{bad' })).statusCode).toBe(500);
 });
+
+test('200 actualiza la foto y permite quitarla con null', async () => {
+    const evento = { save: jest.fn().mockResolvedValue(), foto: 'vieja' };
+    defineEvento.mockReturnValue({ findOne: jest.fn().mockResolvedValue(evento) });
+    await handler({ pathParameters: { id: 'e1' }, body: JSON.stringify({ foto: 'https://media.example/eventos/e1.jpg' }) });
+    expect(evento.foto).toBe('https://media.example/eventos/e1.jpg');
+    await handler({ pathParameters: { id: 'e1' }, body: JSON.stringify({ foto: null }) });
+    expect(evento.foto).toBeNull();
+});

@@ -24,6 +24,12 @@ module.exports = (sequelize) => {
             allowNull: false,
             field: 'fecha_hora_fin'
         },
+        // URL pública de la foto del evento (migración 004), o null.
+        foto: {
+            type: DataTypes.STRING(500),
+            allowNull: true,
+            field: 'foto'
+        },
         eliminado: {
             type: DataTypes.BOOLEAN,
             allowNull: false,
