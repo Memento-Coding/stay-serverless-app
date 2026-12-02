@@ -9,6 +9,11 @@ const USER_POOL_ID = process.env.COGNITO_USER_POOL_ID;
 const CLIENT_ID = process.env.COGNITO_CLIENT_ID;
 const REGION = process.env.AWS_REGION;
 
+/** true si foto_perfil es una URL de la foto de una cuenta de Google. */
+function esFotoDeGoogle(foto) {
+    return /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(String(foto));
+}
+
 function resp(statusCode, obj) {
     return { statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) };
 }
@@ -48,8 +53,9 @@ exports.handler = async (event) => {
     // Foto pública de Google (claim `picture`), si el User Pool la mapea.
     // Se guarda tal cual en foto_perfil (URL directa, no se firma). Truncada
     // a 500 chars por la restricción de la columna.
+    // Google la entrega a 96px (sufijo `=s96-c`); se pide a 256px para el perfil.
     const picture = (typeof claims.picture === 'string' && claims.picture.trim() !== '')
-        ? claims.picture.trim().slice(0, 500)
+        ? claims.picture.trim().replace(/=s\d+(-c)?$/, '=s256-c').slice(0, 500)
         : null;
 
     // --- 2. Resolver el perfil en RDS ---
@@ -78,8 +84,20 @@ exports.handler = async (event) => {
         if (usuario) {
             // --- LOGIN: cuenta existente. NO se sobrescribe el rol ni se usa body.rol. ---
             // Enlazar cognito_sub si la fila aún no lo tiene, sin tocar el rol.
+            let cambios = false;
             if (!usuario.cognito_sub && sub) {
                 usuario.cognito_sub = sub;
+                cambios = true;
+            }
+            // Sincroniza la foto de Google si la cuenta no tiene foto o la que
+            // tiene también viene de Google (puede haber cambiado). Un avatar
+            // subido por el usuario (key de S3) nunca se sobrescribe.
+            if (picture && picture !== usuario.foto_perfil
+                && (!usuario.foto_perfil || esFotoDeGoogle(usuario.foto_perfil))) {
+                usuario.foto_perfil = picture;
+                cambios = true;
+            }
+            if (cambios) {
                 await usuario.save();
             }
 
@@ -99,7 +117,7 @@ exports.handler = async (event) => {
                     nombre: usuario.nombre,
                     correo_electronico: usuario.correo_electronico,
                     rol,
-                    // No se sobrescribe la foto existente; solo se devuelve resuelta.
+                    // Una foto subida por el usuario no se toca; solo se devuelve resuelta.
                     foto_perfil: await signAvatarGetUrl(usuario.foto_perfil)
                 }
             });
