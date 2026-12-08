@@ -6,7 +6,8 @@ exports.handler = async (event) => {
         const sequelize = await getSequelizeInstance();
         const Evento = defineEvento(sequelize);
 
-        const eventos = await Evento.findAll();
+        // Los eventos eliminados (borrado lógico) no se exponen.
+        const eventos = await Evento.findAll({ where: { eliminado: false } });
 
         return {
             statusCode: 200,

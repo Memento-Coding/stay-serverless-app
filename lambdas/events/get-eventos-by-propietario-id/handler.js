@@ -20,7 +20,15 @@ exports.handler = async (event) => {
 
         const eventos = await sequelize.query(
             `
-            SELECT DISTINCT e.*
+            -- Cada evento trae las propiedades del propietario a las que
+            -- está vinculado, para que la app las muestre en los detalles.
+            SELECT e.*,
+                   json_agg(
+                       json_build_object(
+                           'id_propiedad', p.id_propiedad,
+                           'nombre', p.nombre
+                       ) ORDER BY p.nombre
+                   ) AS propiedades
             FROM evento e
             INNER JOIN propiedad_evento pe
                 ON pe.id_evento = e.id_evento
@@ -29,6 +37,7 @@ exports.handler = async (event) => {
             WHERE p.id_propietario = :id_propietario
               AND p.eliminado = false
               AND e.eliminado = false
+            GROUP BY e.id_evento
             ORDER BY e.nombre ASC
             `,
             {

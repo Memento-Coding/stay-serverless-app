@@ -93,7 +93,7 @@ test('201 el alta crea SOLO Usuario (sin fila hija, sin rol en la respuesta)', a
     const res = await load()({ body: validBody() });
     expect(res.statusCode).toBe(201);
     const b = JSON.parse(res.body);
-    expect(b).toEqual({ id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'ana@b.com', cognito_sub: 's1' });
+    expect(b).toEqual({ id_usuario: 'u1', nombre: 'Ana', correo_electronico: 'ana@b.com', cognito_sub: 's1', foto_perfil: null });
     expect(b).not.toHaveProperty('rol');
     expect(clienteCreate).not.toHaveBeenCalled();
     expect(propCreate).not.toHaveBeenCalled();

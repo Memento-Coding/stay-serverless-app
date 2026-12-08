@@ -16,11 +16,8 @@ exports.handler = async (event) => {
         const sequelize = await getSequelizeInstance();
         const Evento = defineEvento(sequelize);
 
-        const evento = await Evento.findOne({
-            where: {
-                id_evento: id
-            }
-        });
+        // Un evento eliminado (borrado lógico) se trata como inexistente.
+        const evento = await Evento.findOne({ where: { id_evento: id, eliminado: false } });
 
         if (!evento) {
             return {
