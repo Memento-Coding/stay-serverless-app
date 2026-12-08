@@ -27,6 +27,13 @@ test('200 devuelve eventos', async () => {
     expect(JSON.parse(res.body).total).toBe(1);
 });
 
+test('excluye los eventos eliminados', async () => {
+    const findAll = jest.fn().mockResolvedValue([]);
+    defineEvento.mockReturnValue({ findAll });
+    await handler({ queryStringParameters: { nombre: 'Fiesta' } });
+    expect(findAll.mock.calls[0][0].where.eliminado).toBe(false);
+});
+
 test('500 en error', async () => {
     defineEvento.mockReturnValue({ findAll: jest.fn().mockRejectedValue(new Error('boom')) });
     expect((await handler({ pathParameters: { nombre: 'x' } })).statusCode).toBe(500);

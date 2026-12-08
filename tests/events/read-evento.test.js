@@ -25,6 +25,13 @@ test('200 devuelve el evento', async () => {
     expect((await handler({ pathParameters: { id: 'e1' } })).statusCode).toBe(200);
 });
 
+test('busca solo eventos no eliminados', async () => {
+    const findOne = jest.fn().mockResolvedValue(null);
+    defineEvento.mockReturnValue({ findOne });
+    await handler({ pathParameters: { id: 'e1' } });
+    expect(findOne).toHaveBeenCalledWith({ where: { id_evento: 'e1', eliminado: false } });
+});
+
 test('500 en error', async () => {
     defineEvento.mockReturnValue({ findOne: jest.fn().mockRejectedValue(new Error('boom')) });
     expect((await handler({ queryStringParameters: { id: 'e1' } })).statusCode).toBe(500);

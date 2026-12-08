@@ -21,7 +21,8 @@ exports.handler = async (event) => {
             where: {
                 nombre: {
                     [Op.iLike]: `%${nombre}%`
-                }
+                },
+                eliminado: false
             },
             order: [['nombre', 'ASC']]
         });

@@ -18,7 +18,8 @@ exports.handler = async (event) => {
 
         const evento = await Evento.findOne({
             where: {
-                id_evento: id
+                id_evento: id,
+                eliminado: false
             }
         });
 
