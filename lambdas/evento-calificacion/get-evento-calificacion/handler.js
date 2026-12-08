@@ -1,6 +1,8 @@
 const { getSequelizeInstance } = require('./_shared/db');
-const defineCalificacion = require('./_shared/models/Calificacion');
+const { listarResenas } = require('./_shared/resenas');
 
+// Reseñas públicas de un evento, con el nombre corto del autor.
+// Sin reseñas responde 404 (contrato existente que la app trata como vacío).
 exports.handler = async (event) => {
     try {
         const id_evento = event.pathParameters?.id_evento;
@@ -15,15 +17,7 @@ exports.handler = async (event) => {
         }
 
         const sequelize = await getSequelizeInstance();
-
-        const Calificacion = defineCalificacion(sequelize);
-
-        const calificaciones = await Calificacion.findAll({
-            where: {
-                id_evento,
-                eliminado: false
-            }
-        });
+        const calificaciones = await listarResenas(sequelize, 'evento', id_evento);
 
         if (calificaciones.length === 0) {
             return {

@@ -1,14 +1,13 @@
 jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
-jest.mock('../../lambdas/_shared/models/Calificacion', () => jest.fn());
 
 const { getSequelizeInstance } = require('../../lambdas/_shared/db');
-const defineCalificacion = require('../../lambdas/_shared/models/Calificacion');
 const { handler } = require('../../lambdas/evento-calificacion/get-evento-calificacion/handler');
 
+let query;
 beforeEach(() => {
+    query = jest.fn();
     getSequelizeInstance.mockReset();
-    defineCalificacion.mockReset();
-    getSequelizeInstance.mockResolvedValue({});
+    getSequelizeInstance.mockResolvedValue({ query });
 });
 
 test('400 si falta id_evento', async () => {
@@ -16,38 +15,32 @@ test('400 si falta id_evento', async () => {
 });
 
 test('404 si no hay calificaciones para el evento', async () => {
-    defineCalificacion.mockReturnValue({ findAll: jest.fn().mockResolvedValue([]) });
+    query.mockResolvedValue([]);
     expect((await handler({ pathParameters: { id_evento: 'e1' } })).statusCode).toBe(404);
 });
 
-test('200 devuelve todas las calificaciones activas del evento', async () => {
-    const calificaciones = [
-        { id_calificacion: 'c1', id_evento: 'e1' },
-        { id_calificacion: 'c2', id_evento: 'e1' }
-    ];
-    const findAll = jest.fn().mockResolvedValue(calificaciones);
-    defineCalificacion.mockReturnValue({ findAll });
+test('200 devuelve las calificaciones activas del evento con el autor', async () => {
+    query.mockResolvedValue([
+        { id_calificacion: 'c1', id_evento: 'e1', nombre_autor: 'ana maría gómez' },
+        { id_calificacion: 'c2', id_evento: 'e1', nombre_autor: null }
+    ]);
 
     const res = await handler({ pathParameters: { id_evento: 'e1' } });
 
     expect(res.statusCode).toBe(200);
-    expect(findAll).toHaveBeenCalledWith({
-        where: { id_evento: 'e1', eliminado: false }
-    });
+    const [sql, opts] = query.mock.calls[0];
+    expect(sql).toMatch(/c\.id_evento = :id AND c\.eliminado = false/);
+    expect(opts).toEqual({ replacements: { id: 'e1' }, type: 'SELECT' });
     expect(JSON.parse(res.body)).toEqual({
         id_evento: 'e1',
-        calificaciones
+        calificaciones: [
+            { id_calificacion: 'c1', id_evento: 'e1', autor: 'Ana G.' },
+            { id_calificacion: 'c2', id_evento: 'e1', autor: null }
+        ]
     });
 });
 
 test('500 si falla la consulta de calificaciones', async () => {
-    defineCalificacion.mockReturnValue({
-        findAll: jest.fn().mockRejectedValue(new Error('boom'))
-    });
+    query.mockRejectedValue(new Error('boom'));
     expect((await handler({ pathParameters: { id_evento: 'e1' } })).statusCode).toBe(500);
-});
-
-test('no consulta la tabla puente histórica', async () => {
-    defineCalificacion.mockReturnValue({ findAll: jest.fn().mockResolvedValue([]) });
-    expect((await handler({ pathParameters: { id_evento: 'e1' } })).statusCode).toBe(404);
 });
