@@ -21,7 +21,7 @@ test('404 si no existe', async () => {
 });
 
 test('200 devuelve el usuario', async () => {
-    defineUser.mockReturnValue({ findOne: jest.fn().mockResolvedValue({ id_usuario: 'u1' }) });
+    defineUser.mockReturnValue({ findOne: jest.fn().mockResolvedValue({ id_usuario: 'u1', foto_perfil: null, toJSON() { return { id_usuario: 'u1' }; } }) });
     expect((await handler({ pathParameters: { id: 'u1' } })).statusCode).toBe(200);
 });
 

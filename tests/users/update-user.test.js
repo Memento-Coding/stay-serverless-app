@@ -44,7 +44,7 @@ test('404 si no existe', async () => {
 
 test('200 actualiza todos los campos', async () => {
     const save = jest.fn().mockResolvedValue();
-    defineUser.mockReturnValue({ findOne: jest.fn().mockResolvedValue({ save }) });
+    defineUser.mockReturnValue({ findOne: jest.fn().mockResolvedValue({ save, toJSON() { return { id_usuario: 'u1' }; } }) });
     const res = await handler({
         pathParameters: { id: 'u1' },
         body: JSON.stringify({ nombre: 'Ana', correo_electronico: 'a@b.com', contrasena: 'secret', edad: 20, id_rol: 'r1' })
@@ -55,13 +55,13 @@ test('200 actualiza todos los campos', async () => {
 
 test('409 en correo duplicado', async () => {
     const save = jest.fn().mockRejectedValue(errName('SequelizeUniqueConstraintError'));
-    defineUser.mockReturnValue({ findOne: jest.fn().mockResolvedValue({ save }) });
+    defineUser.mockReturnValue({ findOne: jest.fn().mockResolvedValue({ save, toJSON() { return { id_usuario: 'u1' }; } }) });
     expect((await handler({ pathParameters: { id: 'u1' }, body: JSON.stringify({ nombre: 'Ana' }) })).statusCode).toBe(409);
 });
 
 test('400 en FK id_rol inexistente', async () => {
     const save = jest.fn().mockRejectedValue(errName('SequelizeForeignKeyConstraintError'));
-    defineUser.mockReturnValue({ findOne: jest.fn().mockResolvedValue({ save }) });
+    defineUser.mockReturnValue({ findOne: jest.fn().mockResolvedValue({ save, toJSON() { return { id_usuario: 'u1' }; } }) });
     expect((await handler({ pathParameters: { id: 'u1' }, body: JSON.stringify({ id_rol: 'r9' }) })).statusCode).toBe(400);
 });
 
