@@ -125,4 +125,87 @@ async function verifyIdToken(idToken, opts = {}) {
     };
 }
 
-module.exports = { verifyIdToken, InvalidTokenError };
+// Verifica el accessToken de Cognito (el que la app envía como "Authorization: Bearer").
+// Mismas comprobaciones de firma que el idToken, pero con los claims propios del
+// accessToken: token_use = "access" y client_id (en lugar de aud).
+async function verifyAccessToken(accessToken, opts = {}) {
+    const { region, userPoolId, clientId, fetchJwks } = opts;
+
+    if (!accessToken || typeof accessToken !== 'string') {
+        throw new InvalidTokenError('accessToken ausente o con formato inválido');
+    }
+    const parts = accessToken.split('.');
+    if (parts.length !== 3) {
+        throw new InvalidTokenError('El accessToken no tiene el formato JWT esperado');
+    }
+    const [headerB64, payloadB64, signatureB64] = parts;
+
+    let header;
+    let payload;
+    try {
+        header = parseJsonSegment(headerB64);
+        payload = parseJsonSegment(payloadB64);
+    } catch {
+        throw new InvalidTokenError('No se pudo decodificar el accessToken');
+    }
+    if (header.alg !== 'RS256' || !header.kid) {
+        throw new InvalidTokenError('Algoritmo o kid del accessToken no soportado');
+    }
+
+    const jwk = await getKeyByKid(header.kid, { region, userPoolId, fetchJwks });
+    if (!jwk) {
+        throw new InvalidTokenError('No se encontró la clave de firma del accessToken');
+    }
+
+    let signatureValid = false;
+    try {
+        const publicKey = crypto.createPublicKey({ key: jwk, format: 'jwk' });
+        const verifier = crypto.createVerify('RSA-SHA256');
+        verifier.update(`${headerB64}.${payloadB64}`);
+        verifier.end();
+        signatureValid = verifier.verify(publicKey, base64UrlDecode(signatureB64));
+    } catch {
+        throw new InvalidTokenError('No se pudo verificar la firma del accessToken');
+    }
+    if (!signatureValid) {
+        throw new InvalidTokenError('La firma del accessToken no es válida');
+    }
+
+    const expectedIss = `https://cognito-idp.${region}.amazonaws.com/${userPoolId}`;
+    if (payload.iss !== expectedIss) {
+        throw new InvalidTokenError('El emisor (iss) del accessToken no es válido');
+    }
+    if (payload.token_use !== 'access') {
+        throw new InvalidTokenError('El token_use del accessToken no es "access"');
+    }
+    if (payload.client_id !== clientId) {
+        throw new InvalidTokenError('El client_id del accessToken no coincide con el App Client');
+    }
+    const now = Math.floor(Date.now() / 1000);
+    if (typeof payload.exp !== 'number' || payload.exp <= now) {
+        throw new InvalidTokenError('El accessToken está expirado');
+    }
+
+    return { sub: payload.sub };
+}
+
+// Lee "Authorization: Bearer <accessToken>" del evento de API Gateway, lo verifica
+// y devuelve el `sub` de Cognito del usuario autenticado.
+// Lanza InvalidTokenError si falta el encabezado o el token no es válido.
+async function subDesdeEvento(event, opts = {}) {
+    const headers = (event && event.headers) || {};
+    const valor = headers.Authorization || headers.authorization || '';
+    const token = typeof valor === 'string' ? valor.replace(/^Bearer\s+/i, '').trim() : '';
+    if (!token) {
+        throw new InvalidTokenError('Falta el encabezado Authorization');
+    }
+    const { sub } = await verifyAccessToken(token, {
+        region: opts.region || process.env.AWS_REGION,
+        userPoolId: opts.userPoolId || process.env.COGNITO_USER_POOL_ID,
+        clientId: opts.clientId || process.env.COGNITO_CLIENT_ID,
+        fetchJwks: opts.fetchJwks,
+    });
+    return sub;
+}
+
+module.exports = { verifyIdToken, verifyAccessToken, subDesdeEvento, InvalidTokenError };

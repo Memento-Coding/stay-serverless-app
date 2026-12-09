@@ -22,3 +22,10 @@ test('500 en error', async () => {
     definePropietario.mockReturnValue({ findAll: jest.fn().mockRejectedValue(new Error('boom')) });
     expect((await handler({})).statusCode).toBe(500);
 });
+
+test('la lista no incluye las rutas de la cédula ni del NIT', async () => {
+    const findAll = jest.fn().mockResolvedValue([]);
+    definePropietario.mockReturnValue({ findAll });
+    await handler({});
+    expect(findAll.mock.calls[0][0].attributes).toEqual({ exclude: ['foto_nit', 'foto_cedula'] });
+});
