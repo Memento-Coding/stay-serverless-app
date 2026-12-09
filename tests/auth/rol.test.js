@@ -1,6 +1,14 @@
 const HANDLER = '../../lambdas/auth/rol/handler';
 
 jest.mock('../../lambdas/_shared/db', () => ({ getSequelizeInstance: jest.fn() }));
+// Token verificado: por defecto pertenece al usuario 's1'. mockTokenError simula un token inválido.
+let mockTokenError = null;
+jest.mock('../../lambdas/_shared/verify', () => ({
+    subDesdeEvento: jest.fn(async () => {
+        if (mockTokenError) throw mockTokenError;
+        return 's1';
+    })
+}));
 jest.mock('../../lambdas/_shared/models/authModels', () => ({
     defineUsuario: jest.fn(),
     defineCliente: jest.fn(),
@@ -24,7 +32,7 @@ function fakeTx() {
 //  usuario: fila usuario encontrada (o null para 404)
 //  prop/cli: filas hijas existentes (idempotencia)
 //  clienteCreate/propCreate: implementaciones de create
-function mockModels({ usuario = { id_usuario: 'u1' }, prop = null, cli = null, clienteCreate, propCreate } = {}) {
+function mockModels({ usuario = { id_usuario: 'u1', cognito_sub: 's1' }, prop = null, cli = null, clienteCreate, propCreate } = {}) {
     const usuarioFindOne = jest.fn().mockResolvedValue(usuario);
     const clienteFindByPk = jest.fn().mockResolvedValue(cli);
     const propFindByPk = jest.fn().mockResolvedValue(prop);
@@ -43,6 +51,8 @@ function mockDbOk() {
     getSequelizeInstance.mockResolvedValue({ transaction: jest.fn().mockResolvedValue(tx) });
     return tx;
 }
+
+beforeEach(() => { mockTokenError = null; });
 
 function call(bodyObj) {
     return load()({ body: JSON.stringify(bodyObj) });
@@ -243,7 +253,7 @@ test('CONCURRENCIA: Propietario.create lanza SequelizeUniqueConstraintError => 2
     propFindByPk
         .mockResolvedValueOnce(null)
         .mockResolvedValueOnce({ foto_nit: 'race/nit.pdf', foto_cedula: 'race/cedula.pdf' });
-    const res = await call({ rol: 'Propietario', cognito_sub: 's1', foto_nit: 'nuevo/nit.pdf' });
+    const res = await call({ rol: 'Propietario', cognito_sub: 's1', foto_nit: 'propietarios/s1/nit-nuevo.pdf' });
     expect(res.statusCode).toBe(200);
     const b = JSON.parse(res.body);
     expect(b).toEqual({
@@ -251,4 +261,26 @@ test('CONCURRENCIA: Propietario.create lanza SequelizeUniqueConstraintError => 2
         foto_nit: 'race/nit.pdf', foto_cedula: 'race/cedula.pdf'
     });
     expect(tx.rollback).toHaveBeenCalled();
+});
+
+test('401 si el token falta o no es válido', async () => {
+    mockTokenError = new Error('Falta el encabezado Authorization');
+    const res = await call({ rol: 'Propietario', cognito_sub: 's1' });
+    expect(res.statusCode).toBe(401);
+});
+
+test('403 si el usuario indicado no es el dueño del token', async () => {
+    mockDbOk();
+    mockModels({ usuario: { id_usuario: 'u2', cognito_sub: 'otro' } });
+    const res = await call({ rol: 'Propietario', cognito_sub: 'otro' });
+    expect(res.statusCode).toBe(403);
+});
+
+test('403 si la ruta del documento está en la carpeta de otro usuario', async () => {
+    const txFn = jest.fn();
+    getSequelizeInstance.mockResolvedValue({ transaction: txFn });
+    mockModels();
+    const res = await call({ rol: 'Propietario', cognito_sub: 's1', foto_cedula: 'propietarios/otro/cedula-1.pdf' });
+    expect(res.statusCode).toBe(403);
+    expect(txFn).not.toHaveBeenCalled();
 });

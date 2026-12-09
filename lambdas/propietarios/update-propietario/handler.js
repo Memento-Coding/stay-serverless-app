@@ -1,5 +1,7 @@
 const { getSequelizeInstance } = require('./_shared/db');
 const definePropietario = require('./_shared/models/Propietario');
+const { defineUsuario } = require('./_shared/models/authModels');
+const { exigirDueno } = require('./_shared/autorizacion');
 
 exports.handler = async (event) => {
     const id = (event.pathParameters || {}).id
@@ -67,6 +69,10 @@ exports.handler = async (event) => {
         const sequelize = await getSequelizeInstance();
         const Propietario = definePropietario(sequelize);
 
+        // Solo el propio propietario puede ver o cambiar sus documentos (cédula y NIT).
+        const { denegado, sub } = await exigirDueno(event, id, defineUsuario(sequelize));
+        if (denegado) return denegado;
+
         const propietario = await Propietario.findOne({
             where: {
                 id_usuario: id,
@@ -79,6 +85,17 @@ exports.handler = async (event) => {
                 statusCode: 404,
                 body: JSON.stringify({ error: 'Propietario no encontrado' })
             };
+        }
+
+        // Las rutas deben apuntar a la carpeta del propio propietario en S3.
+        const prefijo = `propietarios/${sub}/`;
+        for (const valor of [foto_nit, foto_cedula]) {
+            if (typeof valor === 'string' && !valor.trim().startsWith(prefijo)) {
+                return {
+                    statusCode: 403,
+                    body: JSON.stringify({ error: 'El documento no pertenece a este propietario' })
+                };
+            }
         }
 
         if (foto_nit !== undefined) {

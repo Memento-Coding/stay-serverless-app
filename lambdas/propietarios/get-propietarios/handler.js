@@ -6,8 +6,11 @@ exports.handler = async (event) => {
         const sequelize = await getSequelizeInstance();
         const Propietario = definePropietario(sequelize);
 
+        // La lista no incluye las rutas de la cédula y el NIT: esos documentos
+        // solo los consulta su dueño (GET /propietarios/{id}, con token).
         const propietarios = await Propietario.findAll({
-            where: { eliminado: false }
+            where: { eliminado: false },
+            attributes: { exclude: ['foto_nit', 'foto_cedula'] }
         });
 
         return {

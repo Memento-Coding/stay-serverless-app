@@ -1,6 +1,6 @@
-const crypto = require('crypto');
 const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
+const { subDesdeEvento } = require('./_shared/verify');
 
 const s3Client = new S3Client({ region: process.env.AWS_REGION });
 const DOCS_BUCKET = process.env.DOCS_BUCKET;
@@ -28,6 +28,16 @@ function resp(statusCode, obj) {
 }
 
 exports.handler = async (event) => {
+    // Solo un usuario autenticado puede pedir una URL de subida. La carpeta del
+    // objeto sale del `sub` del token verificado, nunca del cuerpo de la petición:
+    // así nadie puede escribir en la carpeta de otro propietario.
+    let sub;
+    try {
+        sub = await subDesdeEvento(event);
+    } catch (e) {
+        return resp(401, { error: 'No autorizado', message: e.message });
+    }
+
     let body;
     try {
         body = JSON.parse(event.body || '{}');
@@ -35,7 +45,7 @@ exports.handler = async (event) => {
         return resp(400, { error: 'El cuerpo de la petición no es JSON válido' });
     }
 
-    const { tipo, contentType, cognito_sub } = body;
+    const { tipo, contentType } = body;
 
     // --- Validaciones ---
     const esAvatar = tipo === 'avatar';
@@ -53,20 +63,15 @@ exports.handler = async (event) => {
         });
     }
 
-    // cognito_sub es opcional; se ignora si no es un string no vacío.
-    const sub = (typeof cognito_sub === 'string' && cognito_sub.trim() !== '')
-        ? cognito_sub.trim()
-        : null;
-
     if (!DOCS_BUCKET) {
         console.error('DOCS_BUCKET no está configurado');
         return resp(500, { error: 'Configuración de bucket ausente' });
     }
 
     // key privada. El correo no se usa (evita PII en la ruta):
-    //   - avatar:    avatares/<sub|uuid>/avatar-<ts>.<ext>
-    //   - documento: propietarios/<sub|uuid>/<tipo>-<ts>.<ext>
-    const owner = sub || crypto.randomUUID();
+    //   - avatar:    avatares/<sub>/avatar-<ts>.<ext>
+    //   - documento: propietarios/<sub>/<tipo>-<ts>.<ext>
+    const owner = sub;
     const key = esAvatar
         ? `avatares/${owner}/avatar-${Date.now()}.${ext}`
         : `propietarios/${owner}/${tipo}-${Date.now()}.${ext}`;

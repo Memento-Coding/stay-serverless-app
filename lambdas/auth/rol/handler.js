@@ -1,5 +1,6 @@
 const { getSequelizeInstance } = require('./_shared/db');
 const { defineUsuario, defineCliente, definePropietario } = require('./_shared/models/authModels');
+const { subDesdeEvento } = require('./_shared/verify');
 
 function resp(statusCode, obj) {
     return { statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) };
@@ -25,6 +26,15 @@ function cleanId(value) {
 }
 
 exports.handler = async (event) => {
+    // Solo el propio usuario autenticado puede asignarse un rol y registrar sus
+    // documentos (cédula y NIT).
+    let tokenSub;
+    try {
+        tokenSub = await subDesdeEvento(event);
+    } catch (e) {
+        return resp(401, { error: 'No autorizado', message: e.message });
+    }
+
     let body;
     try {
         body = JSON.parse(event.body || '{}');
@@ -68,6 +78,9 @@ exports.handler = async (event) => {
         }
         if (!usuario) {
             return resp(404, { error: 'Usuario no encontrado' });
+        }
+        if (usuario.cognito_sub !== tokenSub) {
+            return resp(403, { error: 'No tiene permiso sobre este usuario' });
         }
 
         const idUsuario = usuario.id_usuario;
@@ -129,6 +142,11 @@ exports.handler = async (event) => {
                 return resp(400, { error: 'foto_cedula no puede superar los 500 caracteres' });
             }
             cedula = body.foto_cedula.trim();
+        }
+        // Las rutas de los documentos deben estar en la carpeta del propio usuario.
+        const prefijo = `propietarios/${tokenSub}/`;
+        if ((nit && !nit.startsWith(prefijo)) || (cedula && !cedula.startsWith(prefijo))) {
+            return resp(403, { error: 'El documento no pertenece a este usuario' });
         }
 
         const t = await sequelize.transaction();

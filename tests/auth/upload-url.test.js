@@ -16,6 +16,15 @@ jest.mock('@aws-sdk/s3-request-presigner', () => ({
     getSignedUrl: (...args) => mockGetSignedUrl(...args)
 }), { virtual: true });
 
+// Token verificado: por defecto pertenece a 'sub-123'. mockTokenError simula un token inválido.
+let mockTokenError = null;
+jest.mock('../../lambdas/_shared/verify', () => ({
+    subDesdeEvento: jest.fn(async () => {
+        if (mockTokenError) throw mockTokenError;
+        return 'sub-123';
+    })
+}));
+
 const { PutObjectCommand } = require('@aws-sdk/client-s3');
 
 function load() {
@@ -29,6 +38,7 @@ function body(over = {}) {
 }
 
 beforeEach(() => {
+    mockTokenError = null;
     mockGetSignedUrl.mockClear();
     mockGetSignedUrl.mockResolvedValue(FIXED_URL);
     PutObjectCommand.mockClear();
@@ -67,7 +77,7 @@ test.each([
     ['cedula', 'image/jpeg', 'jpg'],
     ['cedula', 'image/png', 'png']
 ])('200 para tipo:%s / %s con uploadUrl+key+contentType+expiresIn', async (tipo, contentType, ext) => {
-    const res = await load()({ body: body({ tipo, contentType, cognito_sub: 'sub-123' }) });
+    const res = await load()({ body: body({ tipo, contentType }) });
     expect(res.statusCode).toBe(200);
     const b = JSON.parse(res.body);
     expect(b.uploadUrl).toBe(FIXED_URL);
@@ -85,10 +95,15 @@ test.each([
     expect(mockGetSignedUrl.mock.calls[0][2]).toEqual({ expiresIn: 600 });
 });
 
-test('200 sin cognito_sub ⇒ la key usa un uuid', async () => {
+test('401 sin token válido', async () => {
+    mockTokenError = new Error('Falta el encabezado Authorization');
     const res = await load()({ body: body() });
+    expect(res.statusCode).toBe(401);
+    expect(mockGetSignedUrl).not.toHaveBeenCalled();
+});
+
+test('la carpeta sale del token, no del cuerpo de la petición', async () => {
+    const res = await load()({ body: body({ cognito_sub: 'otro-usuario' }) });
     expect(res.statusCode).toBe(200);
-    const b = JSON.parse(res.body);
-    // propietarios/<uuid>/nit-<ts>.pdf (uuid v4, no "sub-...")
-    expect(b.key).toMatch(/^propietarios\/[0-9a-f-]{36}\/nit-\d+\.pdf$/);
+    expect(JSON.parse(res.body).key).toMatch(/^propietarios\/sub-123\/nit-\d+\.pdf$/);
 });
